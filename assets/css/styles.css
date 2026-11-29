@@ -131,12 +131,12 @@ html.anim .rv.in .tp.still .rdot { animation: none; }
 .trust dd { margin-top: 5px; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
 /* The Alpenglow highlighter (from the first design): a soft marker sweeps in behind each value, one after another */
 .mk { color: inherit; background: linear-gradient(90deg, rgba(20, 224, 180, .30), rgba(31, 169, 255, .26) 40%, rgba(106, 92, 255, .24) 72%, rgba(241, 91, 181, .26)) no-repeat left center / 100% 100%; border-radius: 7px; padding: .06em .3em; margin-inline: -.3em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-html.anim .trust:not(.hl-on) .mk { background-size: 0% 100%; }
-html.anim .trust.hl-on .mk { animation: mk-sweep .9s cubic-bezier(.25, .8, .3, 1) backwards; }
-.trust > div:nth-child(2) .mk { animation-delay: .2s !important; }
-.trust > div:nth-child(3) .mk { animation-delay: .4s !important; }
-.trust > div:nth-child(4) .mk { animation-delay: .6s !important; }
-@keyframes mk-sweep { from { background-size: 0% 100%; } }
+/* hidden until the row is well in view, then each marker draws across in turn; it resets out of sight so it plays again next time */
+html.anim .trust .mk { background-size: 0% 100%; transition: none; }
+html.anim .trust.hl-on .mk { background-size: 100% 100%; transition: background-size 1s cubic-bezier(.25, .8, .3, 1); }
+html.anim .trust.hl-on > div:nth-child(2) .mk { transition-delay: .22s; }
+html.anim .trust.hl-on > div:nth-child(3) .mk { transition-delay: .44s; }
+html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .footnote { margin-top: 16px; font-size: 13.5px; color: var(--ink-2); max-width: 76ch; }
 
 /* ── The shop page ── */
@@ -527,7 +527,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  html.anim .trust .mk { animation: none !important; background-size: 100% 100% !important; }
+  html.anim .trust .mk { transition: none !important; background-size: 100% 100% !important; }
   .drop, .hero h1 .rdot.end, html.anim .rv.in .tp .rdot, .ph.wait::before { animation: none; }
   .ph.wait img { transform: none; }
   .ph.wait.loaded::before { animation: none; opacity: 0; transition: opacity .4s ease; }

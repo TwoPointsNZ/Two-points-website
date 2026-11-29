@@ -212,13 +212,16 @@
     }, { threshold: 0.45 });
     if (scene) { scene(0); once.observe(tower); }
     // highlighter on the trust row: waits for the hero to finish dropping in, then sweeps once it is in view
-    var trust = $('.trust');
-    if (trust) new IntersectionObserver(function (entries, o) {
-      if (!entries[0].isIntersecting) return;
-      o.disconnect();
-      var wait = Math.max(0, 1500 - performance.now());
-      setTimeout(function () { trust.classList.add('hl-on'); }, wait + 150);
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.4 }).observe(trust);
+    // it plays when most of the row is on screen, and resets once the row has left the screen so it plays again next time
+    var trust = $('.trust'), hlTimer = 0;
+    if (trust) new IntersectionObserver(function (entries) {
+      var e = entries[0];
+      if (!e.isIntersecting) { clearTimeout(hlTimer); trust.classList.remove('hl-on'); return; }
+      var enough = e.intersectionRatio >= 0.7 || (e.rootBounds && e.intersectionRect.height >= e.rootBounds.height * 0.5);
+      if (!enough || trust.classList.contains('hl-on')) return;
+      clearTimeout(hlTimer);
+      hlTimer = setTimeout(function () { trust.classList.add('hl-on'); }, Math.max(0, 1500 - performance.now()) + 200);
+    }, { rootMargin: '0px 0px -10% 0px', threshold: [0, 0.25, 0.5, 0.7, 1] }).observe(trust);
     // the steps can be taller than a phone screen, so start them as soon as the first rows are in view
     if (steps) new IntersectionObserver(function (entries, o) {
       if (!entries[0].isIntersecting) return;
