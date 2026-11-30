@@ -26,16 +26,16 @@ Neutrals: `tp-ink` for text, `ink-2` for detail, `ink-3` for quiet heading halve
 ## The website, top to bottom
 
 1. **Top band:** sticky, `tp-head` tall, `band`, white logo left, nav right, a 3px `tp-alpenglow-line` along its bottom edge. On a phone the nav opens full screen with a contact card (phone, email, quote button) at the bottom and a Simple link, all fitting without scrolling on a 320×568 phone.
-2. **Hero:** `tp-lead-in` "The number one rule of rope access:", then `tp-display` "**Two points**." with the full stop dropping in. A short paragraph and two ring buttons. Then a real job video in a `tp-radius-panel` frame (hard cuts of smooth footage only).
+2. **Hero:** a quiet store note (`StoreTeaser`), then `tp-lead-in` "The number one rule of rope access:", then `tp-display` "**Two points**." with the full stop dropping in. A short paragraph and two ring buttons. Then a real job video in a `tp-radius-panel` frame (hard cuts of smooth footage only).
 3. **Trust row:** four facts split by hairlines, each value with the highlighter sweep.
-4. **Sections**, `tp-section-gap` apart, each with a two-tone heading: services (photo cards), why rope access (an animated building drawing), how a job runs (a five-step line), Simple (the one dark `GlowPanel`), projects, safety (badge, facts, the rescue-kit `DotList`), on site (photo strip), about (portrait and the owner's own words), contact (soft card with phone, email and form).
+4. **Sections**, `tp-section-gap` apart, each with a two-tone heading: services (photo cards), why rope access (an animated building drawing), how a job runs (a five-step line), Simple (the one dark `GlowPanel`), projects, safety (badge, facts, the rescue-kit `DotList`), on site (photo strip), the store teaser (`StoreTeaser`: four silhouettes and See the store), about (portrait and the owner's own words), contact (soft card with phone, email and form).
 5. **Footer band:** logo, links, "Because ladders only go so far." and "Two Points Ltd." with its dot.
 
 ## Photos and video
 
 - Real job photos and footage only. No AI imagery standing in for real work.
 - Photos are `tp-radius-photo`, cropped with `object-fit: cover`, and arrive with the `PhotoReveal`.
-- Product placeholders (the shop, coming soon) are flat ink silhouettes on `tp-soft`.
+- Product placeholders (the shop, coming soon) are flat ink silhouettes on `tp-soft`, named by category (Tees, Hoodies, Gear), with no prices or models until the store opens.
 
 ## Safety and claims
 

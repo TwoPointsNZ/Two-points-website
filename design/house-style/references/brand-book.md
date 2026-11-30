@@ -157,5 +157,5 @@ One family: Plus Jakarta Sans (`sans`). Load weights 400, 500, 600, 700, 800 fro
 `components/bundle.css` carries the pieces.
 
 - Simple: `.sl-btn` (`.mirror`, `.alert`, `.rect`), `.sl-go`, `.sl-tag` (`.waiting`, `.clear`), `.sl-row`, `.sl-label`, `.sl-band`, `.sl-card` (`.action`), `.sl-tile`, `.sl-cal`, `.sl-bar`, `.sl-rb`, `.sl-rbl`.
-- Two Points: `.tp-btn` (`.ink`, `.paper`, `.dark`, `.small`), `.tp-rb`, `.tp-rbl`, `.tp-name`, `.tp-dot`, `.tp-quiet`, `.tp-h2`, `.tp-eyebrow`, `.tp-mk` (`.sweep`), `.tp-ph` (`.wait`, `.loaded`), `.tp-kit`, `.tp-glow` (`.alpenglow`).
+- Two Points: `.tp-btn` (`.ink`, `.paper`, `.dark`, `.small`), `.tp-rb`, `.tp-rbl`, `.tp-name`, `.tp-dot`, `.tp-quiet`, `.tp-h2`, `.tp-eyebrow`, `.tp-mk` (`.sweep`), `.tp-ph` (`.wait`, `.loaded`), `.tp-kit`, `.tp-glow` (`.alpenglow`), `.tp-store-note`, `.tp-teaser`, `.tp-tiles`.
 - Set `data-theme="dark"` on the root for dark mode (apps). The Two Points website is light only.

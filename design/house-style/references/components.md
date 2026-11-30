@@ -135,7 +135,7 @@ The Two Points email signature: a 418px card built from tables, inline styles an
 
 
 ```html
-<div class="mail"><p>Cheers,</p><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:separate;font-family:Helvetica,Arial,sans-serif;color:#15171a;"><tr><td bgcolor="#ffffff" style="padding:0;background-color:#ffffff;border:1px solid #e2e5e8;border-radius:10px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" width="416" style="border-collapse:collapse;width:416px;"><tr><td bgcolor="#14170f" style="padding:9px 16px;background-color:#14170f;border-radius:9px 9px 0 0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" width="100%"><tr><td valign="middle"><img src="../assets/email/wordmark-white.png" width="108" height="22" alt="Two Points Rope Access" style="display:block;border:0;width:108px;height:22px;"></td><td valign="middle" align="right"><table cellpadding="0" cellspacing="0" border="0" role="presentation" align="right"><tr><td valign="middle" style="padding:0;"><img src="../assets/email/s-facebook.png" width="20" height="20" alt="Facebook" style="display:block;border:0;width:20px;height:20px;"></td><td style="width:7px;font-size:0;">&nbsp;</td><td valign="middle" style="padding:0;"><img src="../assets/email/s-instagram.png" width="20" height="20" alt="Instagram" style="display:block;border:0;width:20px;height:20px;"></td><td style="width:7px;font-size:0;">&nbsp;</td><td valign="middle" style="padding:0;"><img src="../assets/email/s-linkedin.png" width="20" height="20" alt="LinkedIn" style="display:block;border:0;width:20px;height:20px;"></td><td style="width:7px;font-size:0;">&nbsp;</td><td valign="middle" style="padding:0;"><img src="../assets/email/s-x.png" width="20" height="20" alt="X" style="display:block;border:0;width:20px;height:20px;"></td></tr></table></td></tr></table></td></tr><tr><td style="padding:0;font-size:0;line-height:0;"><img src="../assets/email/rule.png" width="416" height="3" alt="" style="display:block;border:0;width:416px;height:3px;"></td></tr><tr><td style="padding:12px 16px 0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" width="100%"><tr><td valign="middle" width="48" style="padding:2px 0 0;width:48px;"><img src="../assets/email/icon-white.png" width="48" height="48" alt="Two Points" style="display:block;border:0;width:48px;height:48px;"></td><td valign="middle" style="padding:0 0 0 12px;"><div style="font-family:Helvetica,Arial,sans-serif;font-size:18px;line-height:22px;font-weight:bold;letter-spacing:-0.3px;color:#15171a;">Joe Pope</div><div style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;line-height:17px;color:#555b63;">Managing Director</div><div style="font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:15px;color:#555b63;">IRATA Level 3 Supervisor</div></td><td valign="middle" align="right" width="144" style="padding:2px 0 0;width:144px;"><img src="../assets/email/sitewise5.png" width="138" height="48" alt="SiteWise Gold 2026/27" style="display:block;border:0;width:138px;height:48px;border-radius:4px;"></td></tr></table></td></tr><tr><td style="padding:11px 16px 0;"><div style="border-top:1px solid #e9ebe6;height:1px;font-size:0;">&nbsp;</div></td></tr><tr><td style="padding:9px 16px 10px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" width="100%"><tr><td valign="middle" align="left"><table cellpadding="0" cellspacing="0" border="0" role="presentation"><tr><td valign="middle" style="padding:0 5px 0 0;"><a href="#" style="text-decoration:none;"><img src="../assets/email/c3-phone.png" width="16" height="16" alt="Phone" style="display:block;border:0;width:16px;height:16px;"></a></td><td style="font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:16px;font-weight:bold;white-space:nowrap;">021 0898 7180</td></tr></table></td><td valign="middle" align="center"><table cellpadding="0" cellspacing="0" border="0" role="presentation" align="center"><tr><td valign="middle" style="padding:0 5px 0 0;"><a href="#" style="text-decoration:none;"><img src="../assets/email/c3-email.png" width="16" height="16" alt="Email" style="display:block;border:0;width:16px;height:16px;"></a></td><td style="font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:16px;font-weight:bold;white-space:nowrap;">Joe@twopoints.co.nz</td></tr></table></td><td valign="middle" align="right"><table cellpadding="0" cellspacing="0" border="0" role="presentation" align="right"><tr><td valign="middle" style="padding:0 5px 0 0;"><a href="#" style="text-decoration:none;"><img src="../assets/email/c3-web.png" width="16" height="16" alt="Website" style="display:block;border:0;width:16px;height:16px;"></a></td><td style="font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:16px;font-weight:bold;white-space:nowrap;">twopoints.co.nz</td></tr></table></td></tr></table></td></tr></table></td></tr></table></div>
+<div class="mail"><p>Cheers,</p><table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:separate;font-family:Helvetica,Arial,sans-serif;color:#15171a;"><tr><td bgcolor="#ffffff" style="padding:0;background-color:#ffffff;border:1px solid #e2e5e8;border-radius:10px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" width="416" style="border-collapse:collapse;width:416px;"><tr><td bgcolor="#14170f" style="padding:9px 16px;background-color:#14170f;border-radius:9px 9px 0 0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" width="100%"><tr><td valign="middle"><img src="/_blob/8959eca7e171deda15b8e4842cbe170e" width="108" height="22" alt="Two Points Rope Access" style="display:block;border:0;width:108px;height:22px;"></td><td valign="middle" align="right"><table cellpadding="0" cellspacing="0" border="0" role="presentation" align="right"><tr><td valign="middle" style="padding:0;"><img src="/_blob/91f1f72a6994a32c8615a337d2334dbf" width="20" height="20" alt="Facebook" style="display:block;border:0;width:20px;height:20px;"></td><td style="width:7px;font-size:0;">&nbsp;</td><td valign="middle" style="padding:0;"><img src="/_blob/21eb52cac53559b8e52f552ff162d165" width="20" height="20" alt="Instagram" style="display:block;border:0;width:20px;height:20px;"></td><td style="width:7px;font-size:0;">&nbsp;</td><td valign="middle" style="padding:0;"><img src="/_blob/e9249d7446b804fdd0352c2cd14f9b96" width="20" height="20" alt="LinkedIn" style="display:block;border:0;width:20px;height:20px;"></td><td style="width:7px;font-size:0;">&nbsp;</td><td valign="middle" style="padding:0;"><img src="/_blob/c38bd59049457b2b9be52c8590979873" width="20" height="20" alt="X" style="display:block;border:0;width:20px;height:20px;"></td></tr></table></td></tr></table></td></tr><tr><td style="padding:0;font-size:0;line-height:0;"><img src="/_blob/db4bc014ec3e27066c406c0a4a9c8777" width="416" height="3" alt="" style="display:block;border:0;width:416px;height:3px;"></td></tr><tr><td style="padding:12px 16px 0;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" width="100%"><tr><td valign="middle" width="48" style="padding:2px 0 0;width:48px;"><img src="/_blob/9419531d0424fd0418579881f4aee3d7" width="48" height="48" alt="Two Points" style="display:block;border:0;width:48px;height:48px;"></td><td valign="middle" style="padding:0 0 0 12px;"><div style="font-family:Helvetica,Arial,sans-serif;font-size:18px;line-height:22px;font-weight:bold;letter-spacing:-0.3px;color:#15171a;">Joe Pope</div><div style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;line-height:17px;color:#555b63;">Managing Director</div><div style="font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:15px;color:#555b63;">IRATA Level 3 Supervisor</div></td><td valign="middle" align="right" width="144" style="padding:2px 0 0;width:144px;"><img src="/_blob/d6d7f710b919ad020c174ffd379b90db" width="138" height="48" alt="SiteWise Gold 2026/27" style="display:block;border:0;width:138px;height:48px;border-radius:4px;"></td></tr></table></td></tr><tr><td style="padding:11px 16px 0;"><div style="border-top:1px solid #e9ebe6;height:1px;font-size:0;">&nbsp;</div></td></tr><tr><td style="padding:9px 16px 10px;"><table cellpadding="0" cellspacing="0" border="0" role="presentation" width="100%"><tr><td valign="middle" align="left"><table cellpadding="0" cellspacing="0" border="0" role="presentation"><tr><td valign="middle" style="padding:0 5px 0 0;"><a href="#" style="text-decoration:none;"><img src="/_blob/aa7ec43e1c51082bed8135aa2b3bc005" width="16" height="16" alt="Phone" style="display:block;border:0;width:16px;height:16px;"></a></td><td style="font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:16px;font-weight:bold;white-space:nowrap;">021 0898 7180</td></tr></table></td><td valign="middle" align="center"><table cellpadding="0" cellspacing="0" border="0" role="presentation" align="center"><tr><td valign="middle" style="padding:0 5px 0 0;"><a href="#" style="text-decoration:none;"><img src="/_blob/0403d7e7fc29a50b89a39f96eb4cbb37" width="16" height="16" alt="Email" style="display:block;border:0;width:16px;height:16px;"></a></td><td style="font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:16px;font-weight:bold;white-space:nowrap;">Joe@twopoints.co.nz</td></tr></table></td><td valign="middle" align="right"><table cellpadding="0" cellspacing="0" border="0" role="presentation" align="right"><tr><td valign="middle" style="padding:0 5px 0 0;"><a href="#" style="text-decoration:none;"><img src="/_blob/5884178cfed3c627d9401f2f3bd80daa" width="16" height="16" alt="Website" style="display:block;border:0;width:16px;height:16px;"></a></td><td style="font-family:Helvetica,Arial,sans-serif;font-size:11.5px;line-height:16px;font-weight:bold;white-space:nowrap;">twopoints.co.nz</td></tr></table></td></tr></table></td></tr></table></td></tr></table></div>
 ```
 
 
@@ -151,7 +151,7 @@ The one dark panel on a light page: `band` with two soft glows breathing slowly 
 
 ```html
 <div class="wrap"><div class="tp-glow">
-<div class="logo"><img src="../assets/logos/simple-mark.svg" alt="">Simple</div>
+<div class="logo"><img src="/_blob/6d6c53d6c48dda742e0cc360481cf57e" alt="">Simple</div>
 <h3>Outstanding paperwork. <span>Kept simple.</span></h3>
 <p>Our own job software: site reports, safety plans and job tracking, sent the same day.</p>
 <a class="tp-btn dark" href="#">See Simple <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a>
@@ -164,7 +164,8 @@ The one dark panel on a light page: `band` with two soft glows breathing slowly 
 A soft Alpenglow marker (`tp-marker`) that sweeps in behind a few key values, one after another.
 
 - Use it on a short row of facts, such as the trust row under the hero: "IRATA Level 3", "SiteWise Gold".
-- You provide the words inside `<mark class="tp-mk">`. Add `.sweep` to play the sweep once as it scrolls into view; stagger siblings about 200ms.
+- You provide the words inside `<mark class="tp-mk">`. Add `.sweep` to play the sweep; stagger siblings about 220ms.
+- On the website it waits until most of the row is on screen, and resets once the row has left the screen, so it plays again each time. Fired the moment the row peeks in, it was over before anyone looked.
 - Three or four values at most on a page. It marks the proof, not decoration.
 - The words stay ink. The marker sits behind them and wraps with the text.
 
@@ -190,8 +191,8 @@ How a job photo arrives: a grey cover with a soft sheen while it loads, then the
 
 ```html
 <div class="grid">
-<div class="tp-ph wait"><img src="your-photo-facade.jpg" alt="Technicians on ropes cleaning a facade"></div>
-<div class="tp-ph wait"><img src="your-photo-glazing.jpg" alt="Glazing work on a high-rise"></div>
+<div class="tp-ph wait"><img src="/_blob/fbc2fd995b0e3a4b8912bcf3dccc3380" alt="Technicians on ropes cleaning a facade"></div>
+<div class="tp-ph wait"><img src="/_blob/6bb6fc47a4a9c380ac72b18d4914fb81" alt="Glazing work on a high-rise"></div>
 </div>
 <script>
 var phs = document.querySelectorAll('.tp-ph');
@@ -254,6 +255,38 @@ A soft tint with dark text that says the state of a row in one or two words.
 
 ```html
 <div class="stage"><span class="sl-tag waiting">Waiting</span><span class="sl-tag waiting">Overdue</span><span class="sl-tag waiting">3 ready</span><span class="sl-tag clear">Clear</span><span class="sl-tag">Draft</span></div>
+```
+
+
+## StoreTeaser
+
+How the home page points people to the store while it is still "coming soon": a quiet note above the hero, and a short section with four silhouettes.
+
+- **The note** (`.tp-store-note`): a soft grey pill above the eyebrow, with an Alpenglow dot, "**New:** merch and gear, coming soon" and a right arrow. It links to the store page. One line on a phone.
+- **The section** (`.tp-teaser` then `.tp-tiles`): eyebrow "The Two Points store", a two-tone heading ending in one rainbow word ("Merch and gear. Coming **soon**."), one plain line, and a `.tp-btn.paper` "See the store" on the right (full width on a phone).
+- **Four tiles**: flat ink silhouettes on `tp-soft`, `tp-radius-photo` corners, a short plural label under each (Tees, Hoodies, Caps, Gear). Each links to its part of the store page. Four across on every screen.
+- You provide the four silhouettes, labels and links.
+- Keep products vague while the store is not open: category names, no prices, no models or specs.
+- A link to a page on the same site gets a straight right arrow; a link to another site gets the diagonal arrow.
+- Place the section late on the page (after the work and photos, before About), so it never pushes the main job, rope access, out of the way.
+
+
+```html
+<div class="wrap">
+<div><a class="tp-store-note" href="#"><i aria-hidden="true"></i><b>New:</b> merch and gear, coming soon <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+<div>
+<div class="tp-teaser">
+<div><span class="tp-eyebrow">The Two Points store</span>
+<h2 class="tp-h2" style="margin-top:12px">Merch and gear. <span class="tp-quiet">Coming <em class="tp-rb">soon</em><i class="tp-dot" aria-hidden="true"></i></span></h2>
+<p>Tees, hoodies and caps, plus the rope access kit we trust on site.</p></div>
+<a class="tp-btn paper" href="#">See the store <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</div>
+<div class="tp-tiles">
+<a href="#"><span><img src="../assets/shop/tee-soon.png" alt=""></span><b>Tees</b></a>
+<a href="#"><span><img src="../assets/shop/hoodie-soon.png" alt=""></span><b>Hoodies</b></a>
+<a href="#"><span><img src="../assets/shop/cap-soon.png" alt=""></span><b>Caps</b></a>
+<a href="#"><span><img src="../assets/shop/helmet-soon.png" alt=""></span><b>Gear</b></a>
+</div></div></div>
 ```
 
 

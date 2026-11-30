@@ -1,0 +1,1 @@
+Store placeholders: flat ink silhouettes (#1c1f1a) on a clear ground, 800×800. Shown on `tp-soft` tiles while the store is "coming soon". Made from product photos with background removal; they stand for a category, not a specific product.

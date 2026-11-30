@@ -149,3 +149,27 @@
   .tp-mk.sweep, .tp-glow::before, .tp-glow::after, .tp-ph.wait::before, .tp-ph.wait.loaded::after { animation: none; }
   .tp-ph.wait.loaded::before { display: none; }
 }
+
+/* StoreTeaser: a quiet note above the hero, and a short section with four silhouettes */
+.tp-store-note { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 12px; border-radius: var(--radius-pill); background: var(--soft);
+  font: 600 13.5px/1.2 var(--font-sans); color: var(--ink-2); text-decoration: none; transition: background .2s ease, color .2s ease; }
+.tp-store-note i { width: 8px; height: 8px; border-radius: 50%; background: var(--tp-alpenglow); flex: none; }
+.tp-store-note b { color: var(--tp-ink); font-weight: 800; }
+.tp-store-note svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+.tp-store-note:hover { background: #ecece6; color: var(--tp-ink); }
+.tp-store-note:hover svg { transform: translateX(3px); }
+.tp-teaser { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; margin-bottom: 28px; }
+.tp-teaser p { margin: 12px 0 0; max-width: 56ch; font: 400 17px/1.55 var(--font-sans); color: var(--ink-2); }
+.tp-teaser .tp-btn:hover svg { transform: translateX(3px); }
+.tp-teaser .tp-btn svg { transition: transform .25s ease; }
+.tp-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.tp-tiles a { display: grid; gap: 12px; color: var(--tp-ink); text-decoration: none; }
+.tp-tiles span { display: block; aspect-ratio: 1; border-radius: var(--tp-radius-photo); overflow: hidden; background: var(--tp-soft); }
+.tp-tiles img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.32, .72, 0, 1); }
+.tp-tiles a:hover img { transform: scale(1.05); }
+.tp-tiles b { font: 800 17px/1.2 var(--font-sans); letter-spacing: -.015em; }
+@media (max-width: 860px) {
+  .tp-tiles { gap: 10px; } .tp-tiles a { gap: 8px; } .tp-tiles span { border-radius: 14px; } .tp-tiles b { font-size: 13.5px; }
+  .tp-teaser .tp-btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .tp-store-note svg, .tp-tiles img, .tp-teaser .tp-btn svg { transition: none; } .tp-tiles a:hover img { transform: none; } }
