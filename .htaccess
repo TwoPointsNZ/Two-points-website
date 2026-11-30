@@ -29,6 +29,8 @@ RewriteRule ^index\.html$ / [L,R=301]
 RedirectMatch 404 /\.git(/|$)
 # The design kit (house-style skill) lives in the repo, not on the site
 RedirectMatch 404 ^/design(/|$)
+# leftover test screenshots (the host keeps files that were removed from the repo)
+RedirectMatch 404 ^/v3(/|$)
 
 # Compress text files
 <IfModule mod_deflate.c>
