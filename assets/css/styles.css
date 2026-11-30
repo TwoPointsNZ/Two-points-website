@@ -349,6 +349,7 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .fact { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .fact b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
 .fact div span { display: block; font-size: 14.5px; color: var(--ink-2); }
+.fact-logo { flex: none; width: 112px; height: auto; }
 .kit { margin-top: 22px; padding: 24px 26px; border-radius: 22px; background: var(--soft); }
 .kit ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
 .kit li { position: relative; padding-left: 22px; }
