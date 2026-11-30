@@ -592,12 +592,15 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .badges .badge-link, .badges .badge-item { width: 100%; }
   .badges .badge { width: 100%; height: auto; aspect-ratio: 640 / 222; object-fit: cover; }
   .scan-badge img { width: 78%; }
+<<<<<<< HEAD
   .rescue { margin-top: 40px; }
   .rescue-steps { grid-template-columns: 1fr; gap: 16px; }
   .rescue-step { grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; }
   .rescue-pic { padding: 10px 6px 4px; border-radius: 18px; }
   .rescue-step b { font-size: 17px; }
   .rescue-step figcaption > span:last-child { font-size: 14.5px; }
+=======
+>>>>>>> origin/main
   .strip { grid-template-columns: 1fr 1fr; height: auto; gap: 10px; }
   .strip .ph { aspect-ratio: 4 / 5; border-radius: 18px; }
   .portrait { border-radius: 24px; }
