@@ -245,7 +245,7 @@ section { padding-block: 104px 0; }
 
 /* Why rope access: four points beside the drawing */
 .why { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 56px; align-items: center; }
-.points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+.points { display: grid; grid-template-columns: 1fr; gap: 0 32px; }
 .point { padding: 22px 0 24px; border-top: 1px solid var(--line); display: grid; gap: 6px; align-content: start; }
 .point h3 { font-size: 19px; font-weight: 800; }
 .point p { font-size: 15px; color: var(--ink-2); }
@@ -504,7 +504,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .bar nav .nav-card .nc-quote { margin-top: 10px; padding: 9px 16px; }
 }
 @media (max-width: 640px) {
-  .hero { padding-block: 40px 0; }
+  .hero { padding-block: 22px 0; }
   h2 .quiet { display: block; }
   .hero-ctas { display: grid; grid-template-columns: 1fr 1fr; }
   .hero-ctas .btn { padding: 0 12px; }
