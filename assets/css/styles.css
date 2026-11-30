@@ -360,6 +360,12 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .kit ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
 .kit li { position: relative; padding-left: 22px; }
 .kit li::before { content: ""; position: absolute; left: 0; top: .5em; width: 9px; height: 9px; border-radius: 50%; background: var(--rainbow); }
+/* the kit dots pulse like the store dot at the top, one after another down the list */
+html.anim .kit li::before { animation: note-pulse 2.6s ease-out infinite; }
+html.anim .kit li:nth-child(2)::before { animation-delay: .35s; }
+html.anim .kit li:nth-child(3)::before { animation-delay: .7s; }
+html.anim .kit li:nth-child(4)::before { animation-delay: 1.05s; }
+html.anim .kit li:nth-child(5)::before { animation-delay: 1.4s; }
 .kit li b { display: block; font-size: 15.5px; font-weight: 800; letter-spacing: -.01em; }
 .kit li span { display: block; font-size: 14.5px; color: var(--ink-2); }
 .kit p { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
@@ -575,6 +581,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .foot { margin-top: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html.anim .kit li::before { animation: none; }
   html.anim .store-note i { animation: none; box-shadow: 0 0 0 3px rgba(106, 92, 255, .18); }
   .bar nav, .menu-open .bar nav { clip-path: none; }
   .bar nav > *, .menu-open .bar nav > * { transform: none; transition: opacity .2s ease; transition-delay: 0s; }
