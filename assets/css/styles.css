@@ -506,7 +506,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .bar nav a { padding: clamp(8px, 1.2vh, 16px) 0; padding: clamp(8px, 1.2dvh, 16px) 0; font-size: clamp(24px, min(8.4vw, 3.6vh), 40px); font-size: clamp(24px, min(8.4vw, 3.6dvh), 40px); font-weight: 800; letter-spacing: -.03em; color: var(--band-ink); border-bottom: 1px solid var(--band-line); }
   .bar nav .tel { display: none; }
   /* contact card at the foot of the phone menu */
-  .bar nav .nav-card { display: block; margin-top: 0; padding: 18px 20px 20px; border: 1px solid var(--band-line); border-radius: 24px; background: #1d211a; }
+  .bar nav .nav-card { display: block; margin-top: 0; padding: 18px 20px 20px; border: 1.5px solid transparent; border-radius: 24px; background: linear-gradient(#1d211a, #1d211a) padding-box, var(--ring) border-box; }
   .bar nav .nav-shop { margin-bottom: clamp(16px, calc(10.2vh - 65px), 32px); margin-bottom: clamp(16px, calc(10.2dvh - 65px), 32px); }
   /* Simple, the job software: a compact badge-style row in Simple's own colours */
   .bar nav .nav-simple { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 14px; margin-bottom: clamp(16px, calc(10.2vh - 65px), 32px); margin-bottom: clamp(16px, calc(10.2dvh - 65px), 32px); padding: 10px 16px; border: 1.5px solid transparent; border-radius: 18px; font-size: inherit; letter-spacing: 0; color: #fff; background: linear-gradient(#1d211a, #1d211a) padding-box, var(--ring) border-box; }
