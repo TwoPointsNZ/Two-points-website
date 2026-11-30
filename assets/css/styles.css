@@ -420,7 +420,7 @@ html.anim .kit li:nth-child(5)::before { animation-delay: 1.4s; }
 /* the bone dagger, faded into the left of the footer and tipped toward the logo */
 .foot .wrap { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; padding-block: 32px; }
 .foot-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; line-height: 1.5; }
-.foot .logo img { height: 36px; }
+.foot .logo img { height: 72px; width: auto; }
 .foot .rule { width: 1px; align-self: stretch; background: rgba(255, 255, 255, .12); }
 .foot-links { display: flex; gap: 22px; flex-wrap: wrap; }
 .foot-links a { color: var(--band-ink); font-weight: 600; }
@@ -470,6 +470,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   .logo img { height: 30px; }
   .foot .logo { position: static; transform: none; }
+  .foot .logo img { height: 84px; }
   .bar nav { position: fixed; inset: var(--head) 0 0 0; margin: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 18px 20px 8px; background: var(--band); overflow-y: auto; opacity: 0; visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path .36s var(--ease), opacity .22s ease .12s, visibility 0s .36s; }
   .bar nav a { padding: clamp(8px, 1.2vh, 16px) 0; padding: clamp(8px, 1.2dvh, 16px) 0; font-size: clamp(24px, min(8.4vw, 3.6vh), 40px); font-size: clamp(24px, min(8.4vw, 3.6dvh), 40px); font-weight: 800; letter-spacing: -.03em; color: var(--band-ink); border-bottom: 1px solid var(--band-line); }
   .bar nav .tel { display: none; }
