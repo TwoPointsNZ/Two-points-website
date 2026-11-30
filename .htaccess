@@ -23,7 +23,7 @@ RewriteRule ^index\.html$ / [L,R=301]
 </IfModule>
 
 # Keep the site's code, notes and Git files private
-<FilesMatch "^(README\.md|DESIGN\.md|\.nojekyll|\.gitignore|.*\.zip)$">
+<FilesMatch "^(README\.md|DESIGN\.md|AGENTS\.md|CLAUDE\.md|CHANGELOG-AGENTS\.md|\.nojekyll|\.gitignore|.*\.zip)$">
   Require all denied
 </FilesMatch>
 RedirectMatch 404 /\.git(/|$)
