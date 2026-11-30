@@ -357,6 +357,41 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .kit li span { display: block; font-size: 14.5px; color: var(--ink-2); }
 .kit p { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--ink-3); }
 
+/* How the rescue kit is used: three simple diagrams (our own drawings), capture, lift, lower */
+.rescue-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.rescue { margin-top: 56px; padding-top: 30px; border-top: 1px solid var(--line); }
+.rescue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 32px; flex-wrap: wrap; margin-bottom: 22px; }
+.rescue-head p { font-size: 15px; color: var(--ink-2); max-width: 56ch; }
+.rescue-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.rescue-step { display: grid; gap: 14px; align-content: start; }
+.rescue-pic { border-radius: 22px; background: var(--soft); padding: 18px 12px 10px; }
+.rescue-pic svg { width: 100%; max-width: 260px; height: auto; margin: 0 auto; overflow: visible; }
+.rescue-step figcaption { display: grid; gap: 4px; }
+.rescue-step .num { font-size: 12px; color: var(--ink-3); }
+.rescue-step b { font-size: 19px; font-weight: 800; letter-spacing: -.015em; }
+.rescue-step figcaption > span:last-child { font-size: 15px; color: var(--ink-2); max-width: 34ch; }
+.rescue-key { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 22px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.rescue-key span { display: inline-flex; align-items: center; gap: 8px; }
+.rescue-key span::before { content: ""; width: 18px; height: 3px; border-radius: 3px; }
+.rescue-key .k-work::before { background: var(--rainbow-line); }
+.rescue-key .k-back::before { background: #a9adb2; }
+.rescue-key .k-res::before { background: var(--ink); }
+.r-beam { fill: var(--ink); }
+.r-anchor { fill: #fff; stroke: var(--ink); stroke-width: 2.5; }
+.r-work, .r-back, .r-res, .r-man, .r-arrow, .r-handle, .r-ground { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.r-work { stroke: url(#rescue-wl); stroke-width: 3; }
+.r-back { stroke: #a9adb2; stroke-width: 3; }
+.r-res { stroke: var(--ink); stroke-width: 3; }
+.r-man { stroke: var(--ink); stroke-width: 3.2; }
+.r-man circle { fill: var(--ink); stroke: none; }
+.r-dev { fill: var(--ink); }
+.r-hole { fill: var(--soft); }
+.r-pul { fill: #fff; stroke: var(--ink); stroke-width: 3; }
+.r-handle { stroke: var(--ink); stroke-width: 4; }
+.r-arrow { stroke: #1893E8; stroke-width: 3; }
+.r-arrow.thin { stroke-width: 2.4; }
+.r-ground { stroke: #c9cdc6; stroke-width: 2; }
+
 /* On site */
 .strip { display: grid; grid-template-columns: .7fr 1fr 1.25fr 1fr; gap: 14px; height: clamp(240px, 32vw, 400px); }
 .strip .ph { min-height: 0; border-radius: 22px; overflow: hidden; }
@@ -533,6 +568,12 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .cards.projects .card, .cards.projects .card:nth-child(-n+2) { grid-column: auto; }
   .cards.projects .card:nth-child(-n+2) .shot { aspect-ratio: 4 / 3; }
   .points { grid-template-columns: 1fr; }
+  .rescue { margin-top: 40px; }
+  .rescue-steps { grid-template-columns: 1fr; gap: 16px; }
+  .rescue-step { grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; }
+  .rescue-pic { padding: 10px 6px 4px; border-radius: 18px; }
+  .rescue-step b { font-size: 17px; }
+  .rescue-step figcaption > span:last-child { font-size: 14.5px; }
   .strip { grid-template-columns: 1fr 1fr; height: auto; gap: 10px; }
   .strip .ph { aspect-ratio: 4 / 5; border-radius: 18px; }
   .portrait { border-radius: 24px; }
