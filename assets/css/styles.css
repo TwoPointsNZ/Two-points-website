@@ -79,13 +79,13 @@ html.anim .rv.in .tp.still .rdot { animation: none; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 999px; font-size: 15.5px; font-weight: 800; white-space: nowrap; cursor: pointer; border: 1.5px solid transparent; transition: transform .15s ease, box-shadow .15s ease; }
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: scale(.98); }
-.btn.ink { color: #fff; background: linear-gradient(180deg, #2c2f34 0%, #15171a 55%, #0d0e10 100%) padding-box, var(--ring) border-box; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .16), inset 0 -3px 0 rgba(0, 0, 0, .45), 0 12px 26px -16px rgba(21, 23, 26, .8); }
-.btn.paper { color: var(--ink); background: linear-gradient(180deg, #ffffff 0%, #ffffff 46%, #eceee9 100%) padding-box, var(--ring) border-box; box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 rgba(21, 23, 26, .12), 0 8px 18px -10px rgba(21, 23, 26, .45); text-shadow: 0 1px 0 #ffffff; }
+.btn.ink { color: #fff; background: radial-gradient(120% 170% at 50% 50%, #2c2f34 0%, #17191c 58%, #0e0f11 100%) padding-box, var(--ring) border-box; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08), inset 0 0 10px 1px rgba(0, 0, 0, .45), 0 0 22px -8px rgba(21, 23, 26, .75); }
+.btn.paper { color: var(--ink); background: radial-gradient(120% 170% at 50% 50%, #ffffff 0%, #ffffff 55%, #eceee9 100%) padding-box, var(--ring) border-box; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .95), inset 0 0 10px 1px rgba(21, 23, 26, .10), 0 0 18px -6px rgba(21, 23, 26, .35); }
 /* bevelled like the quote button in the phone menu; pressing sinks it */
-.btn.paper:active { transform: translateY(1.5px); box-shadow: inset 0 2px 3px rgba(21, 23, 26, .14), inset 0 -1px 0 rgba(21, 23, 26, .06), 0 3px 8px -4px rgba(21, 23, 26, .4); }
-.btn.dark { color: #fff; background: linear-gradient(180deg, #2c3229 0%, #1d211a 55%, #121510 100%) padding-box, var(--ring) border-box; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .16), inset 0 -3px 0 rgba(0, 0, 0, .45), 0 8px 18px -10px rgba(0, 0, 0, .7); }
-/* the dark buttons get the same bevel as the white ones, in reverse: a faint light top edge, a darker lip underneath */
-.btn.ink:active, .btn.dark:active, .simple-btn:active { transform: translateY(1.5px); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5), inset 0 -1px 0 rgba(255, 255, 255, .05), 0 3px 8px -4px rgba(0, 0, 0, .6); }
+.btn.paper:active { transform: scale(.98); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), inset 0 0 14px 3px rgba(21, 23, 26, .17), 0 0 8px -4px rgba(21, 23, 26, .3); }
+.btn.dark { color: #fff; background: radial-gradient(120% 170% at 50% 50%, #2c3229 0%, #1d211a 58%, #131610 100%) padding-box, var(--ring) border-box; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08), inset 0 0 10px 1px rgba(0, 0, 0, .45), 0 0 20px -6px rgba(0, 0, 0, .6); }
+/* the dark buttons get the same bevel as the white ones, in reverse: an even rim and inner shading all the way round, lit from the front */
+.btn.ink:active, .btn.dark:active, .simple-btn:active { transform: scale(.98); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .05), inset 0 0 14px 3px rgba(0, 0, 0, .6), 0 0 8px -4px rgba(0, 0, 0, .5); }
 .btn.small { height: 38px; padding: 0 18px; font-size: 14px; }
 .tag { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; background: var(--soft); color: var(--ink-2); }
 .tag.lime { background: var(--lime-bg); color: var(--lime); }
@@ -321,7 +321,7 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
   0%, 100% { transform: translate(0, 0) scale(.94); border-radius: 50%; opacity: .85; }
   35% { transform: translate(6%, -8%) scale(1.1); border-radius: 54% 46% 48% 52% / 48% 54% 46% 52%; opacity: 1; }
   70% { transform: translate(2%, 5%) scale(1.02); border-radius: 47% 53% 52% 48% / 53% 47% 53% 47%; opacity: .92; } }
-.simple-btn { margin-top: 26px; color: #fff; background: linear-gradient(180deg, #2c3229 0%, #1d211a 55%, #121510 100%) padding-box, var(--ring) border-box; box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .16), inset 0 -3px 0 rgba(0, 0, 0, .45), 0 10px 22px -12px rgba(0, 0, 0, .8); }
+.simple-btn { margin-top: 26px; color: #fff; background: radial-gradient(120% 170% at 50% 50%, #2c3229 0%, #1d211a 58%, #131610 100%) padding-box, var(--ring) border-box; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .08), inset 0 0 10px 1px rgba(0, 0, 0, .45), 0 0 22px -6px rgba(0, 0, 0, .75); }
 .simple-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
 .simple-btn:hover svg { transform: translate(2px, -2px); }
 .simple-copy p { margin-top: 16px; font-size: 16.5px; color: var(--band-ink-2); max-width: 46ch; }
@@ -481,14 +481,11 @@ html.anim .kit li:nth-child(5)::before { animation-delay: 1.4s; }
 .foot-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Back to top: shows when you scroll back up from far down the page */
-.to-top { position: fixed; right: max(18px, env(safe-area-inset-right, 0px) + 12px); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 60; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--ink);
-  border: 1.5px solid transparent; background: linear-gradient(180deg, #ffffff 0%, #ffffff 46%, #eceee9 100%) padding-box, var(--ring) border-box;
-  box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 rgba(21, 23, 26, .12), 0 12px 24px -12px rgba(86, 71, 238, .55), 0 4px 10px rgba(21, 23, 26, .12);
-  opacity: 0; visibility: hidden; transform: translateY(14px) scale(.92); transition: opacity .25s ease, transform .4s var(--ease), visibility 0s .4s; }
+.to-top { position: fixed; right: max(18px, env(safe-area-inset-right, 0px) + 12px); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 60; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; color: var(--ink); border: 1.5px solid transparent; background: radial-gradient(120% 170% at 50% 50%, #ffffff 0%, #ffffff 55%, #eceee9 100%) padding-box, var(--ring) border-box; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .95), inset 0 0 10px 1px rgba(21, 23, 26, .10), 0 0 22px -6px rgba(86, 71, 238, .5), 0 0 10px -2px rgba(21, 23, 26, .12); opacity: 0; visibility: hidden; transform: translateY(14px) scale(.92); transition: opacity .25s ease, transform .4s var(--ease), visibility 0s .4s; }
 .to-top.show { opacity: 1; visibility: visible; transform: none; transition: opacity .25s ease, transform .5s var(--ease), visibility 0s; }
 .to-top svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
 .to-top:hover svg { transform: translateY(-2px); }
-.to-top:active { transform: translateY(1.5px); box-shadow: inset 0 2px 3px rgba(21, 23, 26, .14), 0 3px 8px -4px rgba(21, 23, 26, .4); }
+.to-top:active { transform: scale(.96); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), inset 0 0 14px 3px rgba(21, 23, 26, .17), 0 0 8px -4px rgba(21, 23, 26, .3); }
 .to-top:focus-visible { outline: 2px solid #1893E8; outline-offset: 3px; }
 .menu-open .to-top { opacity: 0; visibility: hidden; }
 
@@ -557,9 +554,9 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .nav-card .nc-line span { grid-column: 1; font-size: 13px; font-weight: 600; color: var(--band-ink-2); }
   .nav-card .nc-line b { grid-column: 1; font-size: 19px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .nav-card .nc-line svg { grid-column: 2; grid-row: 1 / span 2; width: 18px; height: 18px; fill: none; stroke: var(--band-ink-2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-  .bar nav .nav-card .nc-quote { display: flex; justify-content: center; margin-top: 16px; padding: 14px 20px; border: 1.5px solid transparent; border-bottom: 1.5px solid transparent; border-radius: 999px; background: linear-gradient(180deg, #ffffff 0%, #ffffff 46%, #eceee9 100%) padding-box, var(--ring) border-box; color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -.01em; box-shadow: inset 0 2px 0 #ffffff, inset 0 -3px 0 rgba(21, 23, 26, .13), 0 8px 18px -8px rgba(0, 0, 0, .7); text-shadow: 0 1px 0 #ffffff; transition: transform .12s ease, box-shadow .12s ease; }
-  /* bevelled: a bright top edge, a darker lip along the bottom, a crisp shadow under it; pressing sinks it */
-  .bar nav .nav-card .nc-quote:active { transform: translateY(1.5px); box-shadow: inset 0 2px 3px rgba(21, 23, 26, .16), inset 0 -1px 0 rgba(21, 23, 26, .08), 0 3px 8px -4px rgba(0, 0, 0, .6); }
+  .bar nav .nav-card .nc-quote { display: flex; justify-content: center; margin-top: 16px; padding: 14px 20px; border: 1.5px solid transparent; border-bottom: 1.5px solid transparent; border-radius: 999px; background: radial-gradient(120% 170% at 50% 50%, #ffffff 0%, #ffffff 55%, #eceee9 100%) padding-box, var(--ring) border-box; color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -.01em; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .95), inset 0 0 10px 1px rgba(21, 23, 26, .10), 0 0 18px -4px rgba(0, 0, 0, .7); transition: transform .12s ease, box-shadow .12s ease; }
+  /* bevelled: an even bright rim and soft inner shading all the way round, lit from the front; pressing pushes it in */
+  .bar nav .nav-card .nc-quote:active { transform: scale(.98); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .9), inset 0 0 14px 3px rgba(21, 23, 26, .17), 0 0 8px -3px rgba(0, 0, 0, .6); }
   .menu-open .bar nav { opacity: 1; visibility: visible; clip-path: inset(0 0 0 0); transition: clip-path .55s var(--ease), opacity .18s ease; }
   /* opening: the panel wipes down from the rainbow line, then each row drops into place in turn; closing: they fade as it wipes back up */
   .bar nav > * { opacity: 0; transform: translateY(-10px); transition: opacity .14s ease, transform .2s ease, color .2s ease; }
