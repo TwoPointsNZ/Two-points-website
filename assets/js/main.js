@@ -278,6 +278,31 @@
     });
   }
 
+  /* Back to top: appears when the visitor scrolls back up from well down the page, hides on the way down and near the top */
+  var toTop = $('.to-top');
+  if (toTop) {
+    var lastY = window.scrollY, shown = false;
+    var setTop = function (on) {
+      if (on === shown) return;
+      shown = on;
+      toTop.classList.toggle('show', on);
+      toTop.tabIndex = on ? 0 : -1;
+    };
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, dy = y - lastY;
+      if (y < 500) setTop(false);
+      else if (dy < -4 && y > 900) setTop(true);
+      else if (dy > 4) setTop(false);
+      lastY = y;
+    }, { passive: true });
+    toTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+      setTop(false);
+      var skip = $('.logo');
+      if (skip) skip.focus({ preventScroll: true });
+    });
+  }
+
   var year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 })();
