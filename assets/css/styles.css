@@ -502,7 +502,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   .logo img { height: 30px; }
   .foot .logo { position: static; transform: none; }
-  .bar nav { position: fixed; inset: var(--head) 0 0 0; margin: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 18px 20px 14px; background: var(--band); overflow-y: auto; opacity: 0; visibility: hidden; transition: opacity .3s ease, visibility 0s .3s; }
+  .bar nav { position: fixed; inset: var(--head) 0 0 0; margin: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 18px 20px 14px; background: var(--band); overflow-y: auto; opacity: 0; visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path .36s var(--ease), opacity .22s ease .12s, visibility 0s .36s; }
   .bar nav a { padding: clamp(8px, 1.2vh, 16px) 0; padding: clamp(8px, 1.2dvh, 16px) 0; font-size: clamp(24px, min(8.4vw, 3.6vh), 40px); font-size: clamp(24px, min(8.4vw, 3.6dvh), 40px); font-weight: 800; letter-spacing: -.03em; color: var(--band-ink); border-bottom: 1px solid var(--band-line); }
   .bar nav .tel { display: none; }
   /* contact card at the foot of the phone menu */
@@ -522,7 +522,18 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .nav-card .nc-line b { grid-column: 1; font-size: 19px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .nav-card .nc-line svg { grid-column: 2; grid-row: 1 / span 2; width: 18px; height: 18px; fill: none; stroke: var(--band-ink-2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .bar nav .nav-card .nc-quote { display: flex; justify-content: center; margin-top: 16px; padding: 14px 20px; border: 1.5px solid transparent; border-bottom: 1.5px solid transparent; border-radius: 999px; background: linear-gradient(#fff, #fff) padding-box, var(--ring) border-box; color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
-  .menu-open .bar nav { opacity: 1; visibility: visible; transition: opacity .3s ease; }
+  .menu-open .bar nav { opacity: 1; visibility: visible; clip-path: inset(0 0 0 0); transition: clip-path .55s var(--ease), opacity .18s ease; }
+  /* opening: the panel wipes down from the rainbow line, then each row drops into place in turn; closing: they fade as it wipes back up */
+  .bar nav > * { opacity: 0; transform: translateY(-10px); transition: opacity .14s ease, transform .2s ease, color .2s ease; }
+  .menu-open .bar nav > * { opacity: 1; transform: none; transition: opacity .4s ease, transform .6s var(--ease), color .2s ease; }
+  .menu-open .bar nav > :nth-child(1) { transition-delay: 110ms, 110ms, 0s; }
+  .menu-open .bar nav > :nth-child(2) { transition-delay: 155ms, 155ms, 0s; }
+  .menu-open .bar nav > :nth-child(3) { transition-delay: 200ms, 200ms, 0s; }
+  .menu-open .bar nav > :nth-child(4) { transition-delay: 245ms, 245ms, 0s; }
+  .menu-open .bar nav > :nth-child(5) { transition-delay: 290ms, 290ms, 0s; }
+  .menu-open .bar nav > :nth-child(6) { transition-delay: 335ms, 335ms, 0s; }
+  .menu-open .bar nav > :nth-child(7) { transition-delay: 380ms, 380ms, 0s; }
+  .menu-open .bar nav > :nth-child(8) { transition-delay: 425ms, 425ms, 0s; }
   .steps { grid-template-columns: 1fr; }
   .steps li { grid-template-columns: 26px minmax(0, 1fr); column-gap: 16px; row-gap: 2px; padding: 0 0 26px; }
   .steps li:nth-last-child(2) { padding-bottom: 0; }
@@ -615,6 +626,8 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .foot { margin-top: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .bar nav, .menu-open .bar nav { clip-path: none; }
+  .bar nav > *, .menu-open .bar nav > * { transform: none; transition: opacity .2s ease; transition-delay: 0s; }
   html { scroll-behavior: auto; }
   html.anim .trust .mk { transition: none !important; background-size: 100% 100% !important; }
   .drop, .hero h1 .rdot.end, html.anim .rv.in .tp .rdot, .ph.wait::before { animation: none; }
