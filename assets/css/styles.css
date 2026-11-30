@@ -329,7 +329,7 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .badge { height: 64px; width: auto; border-radius: 10px; }
 .badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 14px; }
 .badge-item { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.scan-badge { display: inline-flex; align-items: center; justify-content: center; height: 64px; aspect-ratio: 640 / 222; padding: 0 16px; border: 2.5px solid transparent; box-shadow: 0 10px 24px -14px rgba(86, 71, 238, .55), 0 2px 6px rgba(21, 23, 26, .06); background: linear-gradient(#fff, #fff) padding-box, var(--ring) border-box; }
+.scan-badge { display: inline-flex; align-items: center; justify-content: center; height: 64px; width: 184.5px; padding: 0 16px; border: 2.5px solid transparent; box-shadow: 0 10px 24px -14px rgba(86, 71, 238, .55), 0 2px 6px rgba(21, 23, 26, .06); background: linear-gradient(#fff, #fff) padding-box, var(--ring) border-box; }
 .scan-badge img { width: 134px; height: auto; }
 .badge-link { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .badge-link .badge { transition: transform .3s var(--ease), box-shadow .3s ease; }
@@ -588,6 +588,10 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .cards.projects .card, .cards.projects .card:nth-child(-n+2) { grid-column: auto; }
   .cards.projects .card:nth-child(-n+2) .shot { aspect-ratio: 4 / 3; }
   .points { grid-template-columns: 1fr; }
+  .badges { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .badges .badge-link, .badges .badge-item { width: 100%; }
+  .badges .badge { width: 100%; height: auto; aspect-ratio: 640 / 222; object-fit: cover; }
+  .scan-badge img { width: 78%; }
   .rescue { margin-top: 40px; }
   .rescue-steps { grid-template-columns: 1fr; gap: 16px; }
   .rescue-step { grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; }
