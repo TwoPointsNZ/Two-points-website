@@ -362,7 +362,7 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .rescue { margin-top: 56px; padding-top: 30px; border-top: 1px solid var(--line); }
 .rescue-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 32px; flex-wrap: wrap; margin-bottom: 22px; }
 .rescue-head p { font-size: 15px; color: var(--ink-2); max-width: 56ch; }
-.rescue-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.rescue-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .rescue-step { display: grid; gap: 14px; align-content: start; }
 .rescue-pic { border-radius: 22px; background: var(--soft); padding: 18px 12px 10px; }
 .rescue-pic svg { width: 100%; max-width: 260px; height: auto; margin: 0 auto; overflow: visible; }
@@ -391,6 +391,8 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .r-arrow { stroke: #1893E8; stroke-width: 3; }
 .r-arrow.thin { stroke-width: 2.4; }
 .r-ground { stroke: #c9cdc6; stroke-width: 2; }
+.r-clamp { fill: #555b63; }
+.r-ratio { font: 800 15px/1 var(--f); fill: var(--ink-2); }
 
 /* On site */
 .strip { display: grid; grid-template-columns: .7fr 1fr 1.25fr 1fr; gap: 14px; height: clamp(240px, 32vw, 400px); }
@@ -452,6 +454,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
 @media (min-width: 1440px) { :root { --wrap: 1240px; } }
 
 @media (max-width: 960px) {
+  .rescue-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-row, .why, .split, .story, .contact { grid-template-columns: 1fr; }
   .why, .split, .story { gap: 30px; }
   .cards.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
