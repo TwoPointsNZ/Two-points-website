@@ -378,15 +378,20 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .story .sign span { font-size: 14px; color: var(--ink-2); }
 
 /* Contact: the light card, then the dark band */
-.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: 40px 56px; align-items: start; padding: 44px; border-radius: 30px; background: var(--soft); }
-.contact h2 { margin-top: 12px; font-size: clamp(30px, 4.4vw, 50px); font-weight: 800; line-height: 1.04; }
-.contact-copy > p { color: var(--ink-2); margin-top: 14px; font-size: 17px; max-width: 40ch; }
-.lines { margin-top: 28px; border-top: 1px solid #dcdfd8; }
-.lines a { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 15px 0; border-bottom: 1px solid #dcdfd8; }
-.lines span { font-size: 14.5px; color: var(--ink-2); }
-.lines b { font-size: clamp(17px, 2vw, 21px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; }
-.lines a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-.form { display: grid; gap: 14px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 24px; }
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: 40px 56px; align-items: start; padding: 44px; border-radius: 30px; border: 1.5px solid transparent; color: var(--band-ink); background: linear-gradient(#1d211a, #1d211a) padding-box, var(--ring) border-box; }
+.contact .eyebrow { color: var(--band-ink-2); }
+.contact h2 { margin-top: 12px; font-size: clamp(30px, 4.4vw, 50px); font-weight: 800; line-height: 1.04; color: #fff; }
+.contact h2 .quiet { color: var(--band-ink-2); }
+.contact .rb { background: var(--rainbow-line); -webkit-background-clip: text; background-clip: text; }
+.contact-copy > p { color: var(--band-ink-2); margin-top: 14px; font-size: 17px; max-width: 40ch; }
+/* phone and email rows, the same as the contact card in the phone menu */
+.lines { margin-top: 28px; border-top: 1px solid var(--band-line); }
+.lines a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--band-line); color: #fff; }
+.lines span { grid-column: 1; font-size: 14px; font-weight: 600; color: var(--band-ink-2); }
+.lines b { grid-column: 1; font-size: clamp(19px, 2vw, 22px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.lines svg { grid-column: 2; grid-row: 1 / span 2; width: 18px; height: 18px; fill: none; stroke: var(--band-ink-2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease, stroke .2s ease; }
+.lines a:hover svg { transform: translate(2px, -2px); stroke: #fff; }
+.form { display: grid; gap: 14px; background: #fff; border-radius: 20px; padding: 24px; }
 .field { display: grid; gap: 7px; }
 .field-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .field label { font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
@@ -564,8 +569,6 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .form { padding: 18px; }
   .field-2 { grid-template-columns: 1fr; }
   .form .btn { justify-self: stretch; }
-  .lines a { flex-direction: column; gap: 2px; }
-  .lines b { text-align: left; }
   .foot { margin-top: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
