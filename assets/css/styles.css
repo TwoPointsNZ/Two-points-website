@@ -114,6 +114,13 @@ html.anim .rv.in .tp.still .rdot { animation: none; }
 /* ── Hero ── */
 .hero { padding-block: 64px 0; }
 .hero h1 { margin-top: 18px; font-weight: 800; }
+/* a quiet pointer to the store, above the headline */
+.store-note { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 7px 14px 7px 12px; border-radius: 999px; background: var(--soft); font-size: 13.5px; font-weight: 600; color: var(--ink-2); transition: background .2s ease, color .2s ease; }
+.store-note i { width: 8px; height: 8px; border-radius: 50%; background: var(--rainbow); flex: none; }
+.store-note b { color: var(--ink); font-weight: 800; }
+.store-note svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+.store-note:hover { background: #ecece6; color: var(--ink); }
+.store-note:hover svg { transform: translateX(3px); }
 .hero h1 .lead-in { display: block; font-size: clamp(22px, 3.3vw, 44px); line-height: 1.1; letter-spacing: -.035em; }
 .hero h1 .big { display: block; font-size: clamp(60px, 16.2vw, 172px); line-height: .98; letter-spacing: -.055em; margin-top: .02em; }
 .hero-row { display: grid; grid-template-columns: minmax(0, 1.25fr) auto; gap: 28px 48px; align-items: end; margin-top: 26px; }
@@ -223,6 +230,18 @@ section { padding-block: 104px 0; }
 .cards.projects .card:nth-child(-n+2) { grid-column: span 3; }
 .cards.projects .card:nth-child(-n+2) .shot { aspect-ratio: 16 / 10; }
 .cards.projects .tags { margin-top: 2px; }
+
+/* The store teaser: heading and button, then four silhouettes */
+.teaser { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; margin-bottom: 38px; }
+.teaser .head { margin-bottom: 0; }
+.teaser .btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+.teaser .btn:hover svg { transform: translateX(3px); }
+.teaser-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.teaser-tiles a { display: grid; gap: 12px; }
+.teaser-tiles .tile { display: block; aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: var(--soft); }
+.teaser-tiles img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
+.teaser-tiles a:hover img { transform: scale(1.05); }
+.teaser-tiles b { font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
 
 /* Why rope access: four points beside the drawing */
 .why { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 56px; align-items: center; }
@@ -415,6 +434,11 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .simple { grid-template-columns: 1fr; padding: 40px 32px; }
 }
 @media (max-width: 860px) {
+  .teaser-tiles { gap: 10px; }
+  .teaser-tiles a { gap: 8px; }
+  .teaser-tiles .tile { border-radius: 14px; }
+  .teaser-tiles b { font-size: 13.5px; }
+  .teaser .btn { width: 100%; }
   .bar { position: relative; }
   .menu-btn { display: block; margin-left: auto; }
   .nav-shop { display: block; }
