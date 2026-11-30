@@ -365,7 +365,7 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .rescue-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .rescue-step { display: grid; gap: 14px; align-content: start; }
 .rescue-pic { border-radius: 22px; background: var(--soft); padding: 18px 12px 10px; }
-.rescue-pic svg { width: 100%; max-width: 260px; height: auto; margin: 0 auto; overflow: visible; }
+.rescue-pic svg { width: 100%; max-width: 300px; height: auto; margin: 0 auto; overflow: visible; }
 .rescue-step figcaption { display: grid; gap: 4px; }
 .rescue-step .num { font-size: 12px; color: var(--ink-3); }
 .rescue-step b { font-size: 19px; font-weight: 800; letter-spacing: -.015em; }
@@ -377,21 +377,34 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .rescue-key .k-back::before { background: #a9adb2; }
 .rescue-key .k-res::before { background: var(--ink); }
 .r-beam { fill: var(--ink); }
-.r-anchor { fill: #fff; stroke: var(--ink); stroke-width: 2.5; }
-.r-work, .r-back, .r-res, .r-man, .r-arrow, .r-handle, .r-ground { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.r-anchor { fill: #fff; stroke: var(--ink); stroke-width: 2.4; }
+.r-work, .r-back, .r-res, .r-cord, .r-strand, .r-man, .r-arrow, .r-lever, .r-ground, .r-krab { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .r-work { stroke: url(#rescue-wl); stroke-width: 3; }
 .r-back { stroke: #a9adb2; stroke-width: 3; }
 .r-res { stroke: var(--ink); stroke-width: 3; }
+.r-cord { stroke: var(--ink); stroke-width: 1.8; }
+.r-strand { stroke: var(--ink); stroke-width: 1.6; }
+.r-sleeve { fill: #dfe2dc; stroke: var(--ink); stroke-width: 2.2; }
+.r-krab { stroke: var(--ink); stroke-width: 2.4; }
 .r-man { stroke: var(--ink); stroke-width: 3.2; }
 .r-man circle { fill: var(--ink); stroke: none; }
+.r-man .r-harness { fill: #fff; stroke: var(--ink); stroke-width: 2.4; }
 .r-dev { fill: var(--ink); }
+.r-cam { fill: #5f656c; }
 .r-hole { fill: var(--soft); }
-.r-pul { fill: #fff; stroke: var(--ink); stroke-width: 3; }
-.r-handle { stroke: var(--ink); stroke-width: 4; }
+.r-pivot { fill: #fff; }
+.r-pul { fill: #fff; stroke: var(--ink); stroke-width: 2.6; }
+.r-axle { fill: var(--ink); }
+.r-clamp { fill: #5f656c; }
+.r-lever { stroke: var(--ink); stroke-width: 4; }
 .r-arrow { stroke: #1893E8; stroke-width: 3; }
-.r-arrow.thin { stroke-width: 2.4; }
+.r-arrow.thin { stroke-width: 2.2; }
 .r-ground { stroke: #c9cdc6; stroke-width: 2; }
-.r-clamp { fill: #555b63; }
+.r-plate { fill: #3a3f45; }
+.r-camline { stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.r-grip { fill: var(--ink); }
+.r-knot { fill: var(--ink); }
+.r-man .r-hand { fill: var(--ink); }
 .r-ratio { font: 800 15px/1 var(--f); fill: var(--ink-2); }
 
 /* On site */
