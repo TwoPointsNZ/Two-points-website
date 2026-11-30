@@ -431,7 +431,7 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .story .sign span { font-size: 14px; color: var(--ink-2); }
 
 /* Contact: the light card, then the dark band */
-.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: 40px 56px; align-items: start; padding: 44px; border-radius: 30px; border: 1.5px solid transparent; color: var(--band-ink); background: linear-gradient(#1d211a, #1d211a) padding-box, var(--ring) border-box; }
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: 40px 56px; align-items: start; padding: 44px; border-radius: 30px; border: 2.5px solid transparent; color: var(--band-ink); background: linear-gradient(#1d211a, #1d211a) padding-box, var(--ring) border-box; box-shadow: 0 22px 44px -26px rgba(86, 71, 238, .6), 0 4px 12px rgba(21, 23, 26, .08); }
 .contact .eyebrow { color: var(--band-ink-2); }
 .contact h2 { margin-top: 12px; font-size: clamp(30px, 4.4vw, 50px); font-weight: 800; line-height: 1.04; color: #fff; }
 .contact h2 .quiet { color: var(--band-ink-2); }
@@ -514,10 +514,10 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .bar nav a { padding: clamp(8px, 1.2vh, 16px) 0; padding: clamp(8px, 1.2dvh, 16px) 0; font-size: clamp(24px, min(8.4vw, 3.6vh), 40px); font-size: clamp(24px, min(8.4vw, 3.6dvh), 40px); font-weight: 800; letter-spacing: -.03em; color: var(--band-ink); border-bottom: 1px solid var(--band-line); }
   .bar nav .tel { display: none; }
   /* contact card at the foot of the phone menu */
-  .bar nav .nav-card { display: block; margin-top: 0; padding: 18px 20px 20px; border: 1.5px solid transparent; border-radius: 24px; background: linear-gradient(#1d211a, #1d211a) padding-box, var(--ring) border-box; }
+  .bar nav .nav-card { display: block; margin-top: 0; padding: 18px 20px 20px; border: 2.5px solid transparent; box-shadow: 0 16px 34px -22px rgba(106, 92, 255, .55); border-radius: 24px; background: linear-gradient(#1d211a, #1d211a) padding-box, var(--ring) border-box; }
   .bar nav .nav-shop { margin-bottom: clamp(16px, calc(10.2vh - 65px), 32px); margin-bottom: clamp(16px, calc(10.2dvh - 65px), 32px); }
   /* Simple, the job software: a compact badge-style row in Simple's own colours */
-  .bar nav .nav-simple { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 14px; margin-bottom: clamp(16px, calc(10.2vh - 65px), 32px); margin-bottom: clamp(16px, calc(10.2dvh - 65px), 32px); padding: 10px 16px; border: 1.5px solid transparent; border-radius: 18px; font-size: inherit; letter-spacing: 0; color: #fff; background: linear-gradient(#1d211a, #1d211a) padding-box, var(--ring) border-box; }
+  .bar nav .nav-simple { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 14px; margin-bottom: clamp(16px, calc(10.2vh - 65px), 32px); margin-bottom: clamp(16px, calc(10.2dvh - 65px), 32px); padding: 10px 16px; border: 2.5px solid transparent; border-radius: 18px; font-size: inherit; letter-spacing: 0; color: #fff; background: linear-gradient(#1d211a, #1d211a) padding-box, var(--ring) border-box; }
   .nav-simple img { width: 32px; height: 32px; }
   .nav-simple span { display: grid; gap: 1px; }
   .nav-simple b { display: inline-flex; align-items: flex-end; font-size: 19px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
