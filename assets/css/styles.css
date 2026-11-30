@@ -327,6 +327,11 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
 .split .head { margin-bottom: 26px; }
 .badge { height: 64px; width: auto; border-radius: 10px; }
+.badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 14px; }
+.badge-item { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.badge-item > span:last-child { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.scan-badge { display: inline-flex; align-items: center; height: 64px; padding: 0 20px; background: var(--band); }
+.scan-badge img { width: 120px; height: auto; }
 .badge-link { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .badge-link .badge { transition: transform .3s var(--ease), box-shadow .3s ease; }
 .badge-link:hover .badge { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(21, 23, 26, .14); }
@@ -349,7 +354,6 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .fact { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .fact b { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.015em; }
 .fact div span { display: block; font-size: 14.5px; color: var(--ink-2); }
-.fact-logo { flex: none; width: 112px; height: auto; }
 .kit { margin-top: 22px; padding: 24px 26px; border-radius: 22px; background: var(--soft); }
 .kit ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
 .kit li { position: relative; padding-left: 22px; }
