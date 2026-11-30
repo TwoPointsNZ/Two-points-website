@@ -117,6 +117,9 @@ html.anim .rv.in .tp.still .rdot { animation: none; }
 /* a quiet pointer to the store, above the headline */
 .store-note { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 18px; padding: 7px 14px 7px 12px; border-radius: 999px; background: var(--soft); font-size: 13.5px; font-weight: 600; color: var(--ink-2); transition: background .2s ease, color .2s ease; }
 .store-note i { width: 8px; height: 8px; border-radius: 50%; background: var(--rainbow); flex: none; }
+/* the dot breathes with a soft Alpenglow ring, like the live dot on the video and the ripple on the brand full stop */
+html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
+@keyframes note-pulse { 0% { box-shadow: 0 0 0 0 rgba(106, 92, 255, .5), 0 0 0 0 rgba(20, 224, 180, .35); } 70%, 100% { box-shadow: 0 0 0 6px rgba(106, 92, 255, 0), 0 0 0 9px rgba(20, 224, 180, 0); } }
 .store-note b { color: var(--ink); font-weight: 800; }
 .store-note svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
 .store-note:hover { background: #ecece6; color: var(--ink); }
@@ -629,6 +632,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .foot { margin-top: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  html.anim .store-note i { animation: none; box-shadow: 0 0 0 3px rgba(106, 92, 255, .18); }
   .bar nav, .menu-open .bar nav { clip-path: none; }
   .bar nav > *, .menu-open .bar nav > * { transform: none; transition: opacity .2s ease; transition-delay: 0s; }
   html { scroll-behavior: auto; }
