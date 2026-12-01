@@ -333,6 +333,13 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 /* Letterhead rows */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 56px; align-items: start; }
 .split .head { margin-bottom: 26px; }
+/* Safety: intro and the rescue kit on the left, the list of facts on the right, so neither side is left empty */
+.safety-grid { grid-template-areas: "intro facts" "kit kit"; row-gap: 44px; }
+.safety-intro { grid-area: intro; }
+.safety-grid .facts { grid-area: facts; }
+.safety-grid .kit { grid-area: kit; margin-top: 0; }
+.safety-grid .kit ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; }
+.safety-grid .kit li span { max-width: 30ch; }
 .badge { height: 64px; width: auto; border-radius: 10px; }
 .badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 14px; }
 .badge-item { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -506,6 +513,8 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .rescue-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-row, .why, .split, .story, .contact { grid-template-columns: 1fr; }
   .why, .split, .story { gap: 30px; }
+  .safety-grid { grid-template-areas: "intro" "facts" "kit"; }
+  .safety-grid .kit ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards.three.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cards.three.five .card, .cards.three.five .card:nth-child(n+4) { grid-column: auto; }
@@ -634,6 +643,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .cards.projects .card, .cards.projects .card:nth-child(-n+2) { grid-column: auto; }
   .cards.projects .card:nth-child(-n+2) .shot { aspect-ratio: 4 / 3; }
   .points { grid-template-columns: 1fr; }
+  .safety-grid .kit ul { grid-template-columns: 1fr; }
   .badges { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .badges .badge-link, .badges .badge-item { width: 100%; }
   .badges .badge { width: 100%; height: auto; aspect-ratio: 640 / 222; object-fit: cover; }
