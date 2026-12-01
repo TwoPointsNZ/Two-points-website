@@ -356,6 +356,16 @@ html.anim .simple::after { scale: -1 1; animation: simple-breathe 19s ease-in-ou
 .safety-grid .kit { grid-area: kit; margin-top: 0; }
 .safety-grid .kit ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; }
 .safety-grid .kit li span { max-width: 30ch; }
+/* desktop: the intro runs the full height of the facts list, and the two cards sit centred in the space under the text, a little larger */
+@media (min-width: 961px) {
+  .safety-intro { align-self: stretch; display: flex; flex-direction: column; }
+  .safety-intro .badges { margin-block: auto; padding-top: 12px; display: grid; grid-template-columns: repeat(2, minmax(0, 242px)); gap: 18px; }
+  .safety-intro .badges .badge-link, .safety-intro .badges .badge-item { width: 100%; }
+  .safety-grid .badge { width: 100%; height: auto; aspect-ratio: 640 / 222; object-fit: cover; }
+  .safety-grid .scan-badge { width: 100%; height: auto; }
+  .safety-grid .scan-badge img { width: 70%; }
+  .safety-grid .badge-link span { font-size: 14.5px; }
+}
 .badge { height: 64px; width: auto; border-radius: 10px; }
 .badges { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px 14px; }
 .badge-item { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 8px; }
