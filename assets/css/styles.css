@@ -224,6 +224,8 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 
 /* ── Sections ── */
 section { padding-block: 104px 0; }
+/* menu links land on the section title, just under the header, not on the empty space above it */
+section[id] { scroll-margin-top: -80px; }
 .head { display: grid; gap: 12px; max-width: 760px; margin-bottom: 38px; }
 .head h2 { font-size: clamp(30px, 4.6vw, 50px); font-weight: 800; line-height: 1.04; }
 .head p { font-size: 17.5px; color: var(--ink-2); max-width: 56ch; }
@@ -599,6 +601,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .trust > div:nth-child(3) { padding-left: 0; }
   .trust dd { font-size: 15.5px; }
   section { padding-block: 72px 0; }
+  section[id] { scroll-margin-top: -50px; }
   .head { margin-bottom: 28px; }
   .cards { gap: 32px 14px; }
   .products { gap: 34px 14px; }
