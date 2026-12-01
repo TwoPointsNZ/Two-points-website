@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/styles.css?v=4c2e4159">
+<link rel="stylesheet" href="assets/css/styles.css?v=e46d9d33">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"ProfessionalService","name":"Two Points Ltd","description":"Independent industrial rope access company led by an IRATA Level 3 Supervisor.","url":"https://www.twopoints.co.nz/","telephone":"+642108987180","email":"Joe@twopoints.co.nz","areaServed":"NZ","image":"https://www.twopoints.co.nz/assets/img/og.jpg","founder":{"@type":"Person","name":"Joe Pope"}}
 </script>
@@ -38,7 +38,7 @@
       <a href="#projects">Projects</a>
       <a href="#safety">Safety</a>
       <a href="#about">About</a>
-      <a class="nav-shop" href="products.html">Shop</a>
+      <a class="nav-shop" href="products.html">Store</a>
       <a class="nav-simple" href="https://keepitsimple.co.nz" target="_blank" rel="noopener">
         <img src="assets/img/simple-mark.svg" alt="" width="64" height="64">
         <span><b>Simple<i aria-hidden="true"></i></b><small>Our own job software</small></span>
@@ -52,8 +52,8 @@
         <a class="nc-quote" href="#contact">Get a free quote</a>
       </div>
     </nav>
-    <a class="shop-ico" href="products.html" aria-label="Shop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg></a>
     <a class="btn small dark" href="#contact">Get a quote</a>
+    <button class="shop-ico" type="button" data-cart-open aria-label="Open cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><b data-cart-count hidden>0</b></button>
     <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
   </div>
 </header>
@@ -403,11 +403,28 @@
       <a href="#projects">Projects</a>
       <a href="#safety">Safety</a>
       <a href="#about">About</a>
-      <a href="products.html">Shop</a>
+      <a href="products.html">Store</a>
       <a href="#contact">Contact</a>
     </div>
   </div>
 </footer>
+<div class="cart" id="cart" hidden>
+  <div class="cart-back" data-cart-close></div>
+  <aside class="cart-panel" role="dialog" aria-modal="true" aria-labelledby="cart-h">
+    <div class="cart-head">
+      <h2 id="cart-h">Your cart</h2>
+      <button class="cart-close" type="button" data-cart-close aria-label="Close cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="cart-empty" id="cart-empty"><p>Nothing in here yet.</p><a class="btn paper small" href="products.html">Browse the store</a></div>
+    <ul class="cart-list" id="cart-list"></ul>
+    <div class="cart-foot" id="cart-foot" hidden>
+      <div class="cart-total"><span>In your cart</span><b id="cart-count">0 items</b></div>
+      <button class="btn ink" id="cart-checkout" type="button">Checkout</button>
+      <a class="cart-email" id="cart-email" href="mailto:Joe@twopoints.co.nz">Want them sooner? Email us the list</a>
+      <p class="cart-note" id="cart-note"></p>
+    </div>
+  </aside>
+</div>
 <button class="to-top" type="button" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 
 <!-- SiteWise certificate, shown on the page so it opens anywhere -->
@@ -420,6 +437,7 @@
   </figure>
 </div>
 
-<script src="assets/js/main.js?v=4c2e4159" defer></script>
+<script src="assets/js/main.js?v=e46d9d33" defer></script>
+<script src="assets/js/shop.js?v=e46d9d33" defer></script>
 </body>
 </html>

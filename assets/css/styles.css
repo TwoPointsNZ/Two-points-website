@@ -101,10 +101,9 @@ html.anim .rv.in .tp.still .rdot { animation: none; }
 .bar nav a { color: var(--band-ink-2); transition: color .2s ease; }
 .bar nav a:hover, .bar nav a.here { color: #fff; }
 .bar nav .tel { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
-.nav-shop { display: none; }
 .nav-card { display: none; }
 .nav-simple { display: none; }
-.shop-ico { position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--band-ink); transition: background .2s ease; }
+.shop-ico { position: relative; flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; display: grid; place-items: center; color: var(--band-ink); transition: background .2s ease; }
 .shop-ico:hover { background: rgba(255, 255, 255, .1); }
 .shop-ico b[hidden] { display: none; }
 .shop-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -174,6 +173,18 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .sizes button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .sizes.need button { border-color: #d6452f; }
 .product .add { align-self: flex-start; margin-top: auto; }
+/* each card: Add to cart beside the Coming soon label, pinned to the bottom so a row lines up */
+.product .pact { margin-top: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.product .pact .add, .product .pact .soon { margin-top: 0; }
+.cart-empty { display: grid; justify-items: start; gap: 14px; }
+.cart-empty[hidden] { display: none; }
+.cart-line { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.cart-info span { color: var(--ink-3); }
+.cart-remove { justify-self: end; border: 0; background: none; padding: 4px 0; font: 700 13px/1 var(--f); color: var(--ink-2); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cart-remove:hover { color: var(--ink); }
+.cart-email { justify-self: center; font-size: 14px; font-weight: 700; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.cart-email:hover { color: var(--ink); }
+.cart-foot .btn { width: 100%; }
 /* shop not open yet: each product carries a quiet Coming soon label where the button will go */
 .product .soon { align-self: flex-start; margin-top: auto; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
 .product .soon::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--rainbow); }

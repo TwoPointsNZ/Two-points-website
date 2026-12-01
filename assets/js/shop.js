@@ -1,17 +1,17 @@
-/* Two Points shop — a small cart, and a Shopify checkout.
+/* Two Points store: a small cart that is saved on the visitor's device, ready for a Shopify checkout.
 
-   TO CONNECT A REAL SHOPIFY STORE
+   TO CONNECT A REAL SHOPIFY STORE (when the store opens)
    1. In Shopify admin, add the Headless sales channel and copy its public Storefront API access token.
    2. Fill in `domain` and `storefrontToken` below.
-   3. For each product, paste its Shopify variant ID into `variants` (one per size where there are sizes).
-   Until then the cart works as a preview and the checkout button explains that it is not connected. */
+   3. For each product, paste its Shopify variant ID into `variants`, keyed by the card's data-id.
+   4. Add prices to the product cards (data-price) if you want a running total in the cart.
+   Until then the cart works, is remembered between visits, and the checkout button says when it opens. */
 window.TP_SHOP = window.TP_SHOP || {
   domain: '',            // e.g. 'two-points.myshopify.com'
   storefrontToken: '',   // public Storefront API access token
   apiVersion: '2026-07',
   variants: {
-    // 'tee:M': 'gid://shopify/ProductVariant/1234567890',
-    // 'harness': 'gid://shopify/ProductVariant/1234567891'
+    // 'tee': 'gid://shopify/ProductVariant/1234567890'
   }
 };
 
@@ -19,19 +19,21 @@ window.TP_SHOP = window.TP_SHOP || {
   var CFG = window.TP_SHOP;
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
-  var money = function (n) { return '$' + n.toFixed(2).replace(/\.00$/, ''); };
-  var KEY = 'tp-cart-v1';
+  var KEY = 'tp-cart-v2';
+  var drawer = $('#cart');
+  if (!drawer) return;
 
   var cart = [];
   try { cart = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { cart = []; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
 
-  var drawer = $('#cart'), list = $('#cart-list'), totalEl = $('#cart-total'), note = $('#cart-note');
-  var countEls = $$('[data-cart-count]'), checkoutBtn = $('#cart-checkout'), emptyEl = $('#cart-empty'), footEl = $('#cart-foot');
+  var list = $('#cart-list'), note = $('#cart-note'), countLine = $('#cart-count');
+  var countEls = $$('[data-cart-count]'), checkoutBtn = $('#cart-checkout'), emailLink = $('#cart-email');
+  var emptyEl = $('#cart-empty'), footEl = $('#cart-foot');
   var lastFocus = null;
 
   function count() { return cart.reduce(function (n, l) { return n + l.qty; }, 0); }
-  function total() { return cart.reduce(function (n, l) { return n + l.qty * l.price; }, 0); }
+  function connected() { return !!(CFG.domain && CFG.storefrontToken); }
 
   function render() {
     var n = count();
@@ -41,25 +43,31 @@ window.TP_SHOP = window.TP_SHOP || {
       var li = document.createElement('li');
       li.className = 'cart-line';
       li.innerHTML =
-        '<img src="' + l.img + '" alt="" width="64" height="64">' +
-        '<div class="cart-info"><b></b><span></span></div>' +
-        '<div class="qty"><button type="button" aria-label="One fewer">−</button><output></output><button type="button" aria-label="One more">+</button></div>' +
-        '<span class="cart-price"></span>';
+        '<img src="" alt="" width="64" height="64">' +
+        '<div class="cart-info"><b></b><span>Coming soon</span></div>' +
+        '<button class="cart-remove" type="button">Remove</button>' +
+        '<div class="qty"><button type="button">−</button><output></output><button type="button">+</button></div>';
+      $('img', li).src = l.img;
       $('b', li).textContent = l.name;
-      $('.cart-info span', li).textContent = (l.size ? 'Size ' + l.size + ' · ' : '') + money(l.price) + ' each';
       $('output', li).textContent = l.qty;
-      $('.cart-price', li).textContent = money(l.qty * l.price);
-      var btns = $$('button', li);
-      btns[0].addEventListener('click', function () { l.qty -= 1; if (l.qty < 1) cart.splice(i, 1); save(); render(); });
-      btns[1].addEventListener('click', function () { l.qty += 1; save(); render(); });
+      var q = $$('.qty button', li);
+      q[0].setAttribute('aria-label', 'One fewer ' + l.name);
+      q[1].setAttribute('aria-label', 'One more ' + l.name);
+      $('.cart-remove', li).setAttribute('aria-label', 'Remove ' + l.name);
+      q[0].addEventListener('click', function () { l.qty -= 1; if (l.qty < 1) cart.splice(i, 1); save(); render(); });
+      q[1].addEventListener('click', function () { l.qty += 1; save(); render(); });
+      $('.cart-remove', li).addEventListener('click', function () { cart.splice(i, 1); save(); render(); });
       list.appendChild(li);
     });
-    emptyEl.hidden = n > 0; footEl.hidden = n === 0;
-    totalEl.textContent = money(total());
-    note.textContent = connected() ? 'Shipping and GST are worked out at checkout.' : 'Preview only. Checkout is not connected to a store yet.';
+    emptyEl.hidden = n > 0;
+    footEl.hidden = n === 0;
+    countLine.textContent = n === 1 ? '1 item' : n + ' items';
+    note.classList.remove('flag');
+    note.textContent = connected() ? 'Shipping and GST are worked out at checkout.' : 'Checkout opens when the store launches. Your cart is saved on this device, so it will be here when you come back.';
+    var body = 'Hi Joe, I am interested in these from the Two Points store:\n\n' +
+      cart.map(function (l) { return l.qty + ' x ' + l.name; }).join('\n') + '\n\nThanks';
+    emailLink.href = 'mailto:Joe@twopoints.co.nz?subject=' + encodeURIComponent('Two Points store') + '&body=' + encodeURIComponent(body);
   }
-
-  function connected() { return !!(CFG.domain && CFG.storefrontToken); }
 
   function open() {
     lastFocus = document.activeElement;
@@ -78,38 +86,32 @@ window.TP_SHOP = window.TP_SHOP || {
   $$('[data-cart-close]').forEach(function (b) { b.addEventListener('click', close); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drawer.hidden) close(); });
 
-  /* Product cards: pick a size where there is one, then add to the cart */
-  $$('.product[data-id]').forEach(function (card) {
-    var sizes = $$('.sizes button', card), size = '';
-    sizes.forEach(function (b) {
-      b.addEventListener('click', function () {
-        size = b.textContent.trim();
-        sizes.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-        $('.sizes', card).classList.remove('need');
-      });
-    });
-    $('.add', card).addEventListener('click', function () {
-      if (sizes.length && !size) { $('.sizes', card).classList.add('need'); sizes[0].focus(); return; }
-      var id = card.dataset.id, key = id + (size ? ':' + size : '');
-      var line = cart.filter(function (l) { return l.key === key; })[0];
+  /* Product cards: add to the cart, and say so on the button for a moment */
+  $$('.product[data-id] .add').forEach(function (btn) {
+    var card = btn.closest('.product');
+    btn.addEventListener('click', function () {
+      var id = card.dataset.id;
+      var line = cart.filter(function (l) { return l.id === id; })[0];
       if (line) line.qty += 1;
-      else cart.push({ key: key, id: id, name: card.dataset.name, price: parseFloat(card.dataset.price), size: size, img: $('.pshot img', card).getAttribute('src'), qty: 1 });
+      else cart.push({ id: id, name: card.dataset.name, img: $('.pshot img', card).getAttribute('src'), qty: 1 });
       save(); render(); open();
+      btn.textContent = 'Added';
+      setTimeout(function () { btn.textContent = 'Add to cart'; }, 1600);
     });
   });
 
-  /* Checkout: build a Shopify cart from these lines and go to Shopify's own checkout page */
+  /* Checkout: once Shopify is connected, build a Shopify cart and go to Shopify's own checkout */
   checkoutBtn.addEventListener('click', function () {
     if (!connected()) {
-      note.textContent = 'This is a preview. Once a Shopify store is connected, this button takes the customer to a secure Shopify checkout.';
+      note.textContent = 'Not open yet. Checkout opens when the store launches, and your cart will still be here. Want any of these sooner? Email us the list.';
       note.classList.add('flag');
       return;
     }
-    var missing = cart.filter(function (l) { return !CFG.variants[l.key]; });
-    if (missing.length) { note.textContent = 'Sorry, ' + missing[0].name + ' cannot be bought online yet. Please email Joe@twopoints.co.nz.'; note.classList.add('flag'); return; }
+    var missing = cart.filter(function (l) { return !CFG.variants[l.id]; });
+    if (missing.length) { note.textContent = 'Sorry, ' + missing[0].name + ' cannot be bought online yet. Please email us the list.'; note.classList.add('flag'); return; }
     checkoutBtn.disabled = true; checkoutBtn.textContent = 'Opening checkout…';
     var query = 'mutation($lines:[CartLineInput!]!){cartCreate(input:{lines:$lines}){cart{checkoutUrl} userErrors{message}}}';
-    var lines = cart.map(function (l) { return { merchandiseId: CFG.variants[l.key], quantity: l.qty }; });
+    var lines = cart.map(function (l) { return { merchandiseId: CFG.variants[l.id], quantity: l.qty }; });
     fetch('https://' + CFG.domain + '/api/' + CFG.apiVersion + '/graphql.json', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': CFG.storefrontToken },
@@ -117,10 +119,10 @@ window.TP_SHOP = window.TP_SHOP || {
     }).then(function (r) { return r.json(); }).then(function (d) {
       var out = d && d.data && d.data.cartCreate;
       if (out && out.cart && out.cart.checkoutUrl) { window.location.href = out.cart.checkoutUrl; return; }
-      throw new Error((out && out.userErrors && out.userErrors[0] && out.userErrors[0].message) || 'No checkout address came back');
+      throw new Error('No checkout address came back');
     }).catch(function () {
       checkoutBtn.disabled = false; checkoutBtn.textContent = 'Checkout';
-      note.textContent = 'Sorry, the checkout could not be opened. Please try again, or email Joe@twopoints.co.nz.'; note.classList.add('flag');
+      note.textContent = 'Sorry, the checkout could not be opened. Please try again, or email us the list.'; note.classList.add('flag');
     });
   });
 
