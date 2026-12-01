@@ -47,6 +47,7 @@ RedirectMatch 404 ^/v3(/|$)
   ExpiresByType image/svg+xml "access plus 1 month"
   ExpiresByType video/mp4 "access plus 1 month"
   ExpiresByType application/pdf "access plus 1 month"
+  ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType text/css "access plus 1 hour"
   ExpiresByType application/javascript "access plus 1 hour"
 </IfModule>
@@ -59,9 +60,9 @@ RedirectMatch 404 ^/v3(/|$)
   Header always set Strict-Transport-Security "max-age=15552000"
   # The site never needs the camera, microphone, location or payment APIs
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
-  # Only the site's own files and Google Fonts may load. If the Shopify cart is switched back on,
+  # Only the site's own files may load (fonts are hosted here too). If the Shopify cart is switched back on,
   # add the store's domain to connect-src.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 </IfModule>
 
 AddType application/manifest+json .webmanifest
