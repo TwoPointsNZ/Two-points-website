@@ -196,6 +196,7 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 @media (max-width: 1099px) {
   .hero-badge { top: 14px; right: 14px; width: 150px; pointer-events: none; }
   .hero-badge .badge-abs { display: none; }
+  .hero { overflow: hidden; }  /* keep the blurred glow inside the screen: iPhone browsers don't always clip it with #main's overflow-x: clip */
   .hero-badge .hero-glow { inset: -10%; filter: blur(12px); opacity: .8; transform: rotate(8deg) scale(1); }
   .hero-badge .hero-glow::before { animation-play-state: running; }
 }
