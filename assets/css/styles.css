@@ -202,7 +202,7 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 @media (max-width: 899px) { .hero-badge { top: 16px; width: 104px; } }
 @media (max-width: 699px) { .hero-badge { top: 12px; width: min(94px, calc(100vw - 344px)); } }
 /* phones: centred between the end of "rule of rope access:" (216px in) and the screen edge, between the pill and "Two points." */
-@media (max-width: 479px) { .hero-badge { --bw: min(84px, calc(100vw - 262px)); width: var(--bw); top: calc(110px - var(--bw) * .375); right: calc((100vw - 216px) / 2 - var(--bw) / 2); } }
+@media (max-width: 479px) { .hero-badge { --bw: min(84px, calc(100vw - 262px)); width: var(--bw); top: calc(110px - var(--bw) * .375); right: max(10px, calc((100vw - 216px) / 2 - var(--bw) / 2 - 12px)); } }
 @media (max-width: 339px) { .hero-badge { top: calc(131px - var(--bw) * .375); } }
 @media (max-width: 1099px) and (prefers-reduced-motion: reduce) { .hero-badge .hero-glow::before { animation: none; } }
 /* phones up to 479px: lead-in always on two lines so the badge has its gap */
