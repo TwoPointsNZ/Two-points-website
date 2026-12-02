@@ -105,7 +105,7 @@ html.anim .rv.in .tp.still .rdot { animation: none; }
 .band.top { position: sticky; top: 0; z-index: 50; }
 .band.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--rainbow-line); }
 .bar { display: flex; align-items: center; gap: 22px; height: var(--head); }
-.logo img { height: 56px; width: auto; display: block; }
+.logo img { height: 32px; width: auto; }
 .bar nav { display: flex; align-items: center; gap: 26px; margin-left: auto; font-size: 14.5px; font-weight: 600; }
 .bar nav a { color: var(--band-ink-2); transition: color .2s ease; }
 .bar nav a:hover, .bar nav a.here { color: #fff; }
@@ -578,7 +578,7 @@ html.anim .rv.in { opacity: 1; transform: none; }
   .shop-ico { margin-left: -9px; }
   .bar .btn { display: none; }
   .logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-  .logo img { height: 44px; }
+  .logo img { height: 30px; }
   .foot .logo { position: static; transform: none; }
   .foot .logo img { height: 104px; }
   .bar nav { position: fixed; inset: var(--head) 0 0 0; margin: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 18px 20px 8px; background: var(--band); overflow-y: auto; opacity: 0; visibility: hidden; clip-path: inset(0 0 100% 0); transition: clip-path .36s var(--ease), opacity .22s ease .12s, visibility 0s .36s; }
