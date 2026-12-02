@@ -306,36 +306,4 @@
   var year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 
-  /* Hero badge: centred in the empty space right of the headline (between the header and the buttons) when there is
-     room for it; otherwise it keeps its place above the end of the headline (set in the CSS). */
-  var badge = $('.hero-badge'), heroBox = $('.hero');
-  if (badge && heroBox) {
-    var placeBadge = function () {
-      badge.style.left = badge.style.top = badge.style.width = badge.style.right = '';
-      badge.classList.remove('centred');
-      if (getComputedStyle(badge).display === 'none') return;
-      var H = heroBox.getBoundingClientRect(), cs = getComputedStyle(heroBox);
-      var dot = $('.hero h1 .rdot.end').getBoundingClientRect();
-      var head = $('header').getBoundingClientRect(), row = $('.hero-row').getBoundingClientRect();
-      var right = H.right - parseFloat(cs.paddingRight), gap = 36;
-      var spaceW = right - dot.right, spaceH = row.top - head.bottom;
-      /* the tipped badge takes up about 1.09 x its width across and 0.88 x its width down */
-      var w = Math.min(280, (spaceW - gap * 2) / 1.09, (spaceH - gap * 2) / 0.88);
-      if (w < 220) return;
-      var cx = (dot.right + right) / 2, cy = (head.bottom + row.top) / 2;
-      badge.style.right = 'auto';
-      badge.style.width = Math.round(w) + 'px';
-      badge.style.left = Math.round(cx - H.left - w / 2) + 'px';
-      badge.style.top = Math.round(cy - H.top - w * 0.7515 / 2) + 'px';
-      /* fine-tune from where the tipped badge actually landed */
-      var b = badge.getBoundingClientRect();
-      badge.style.left = Math.round(parseFloat(badge.style.left) + cx - (b.left + b.right) / 2) + 'px';
-      badge.style.top = Math.round(parseFloat(badge.style.top) + cy - (b.top + b.bottom) / 2) + 'px';
-      badge.classList.add('centred');
-    };
-    placeBadge();
-    window.addEventListener('resize', placeBadge);
-    badge.addEventListener('animationend', placeBadge);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeBadge);
-  }
 })();
