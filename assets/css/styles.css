@@ -144,9 +144,23 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 /* Badge: tipped like a sticker in the space beside the headline (laptops and up) */
 .hero { position: relative; }
-.hero-badge { position: absolute; top: 44px; right: max(20px, env(safe-area-inset-right, 0px)); width: clamp(190px, 19vw, 280px); pointer-events: none; }
+.hero-badge { position: absolute; top: 44px; right: max(20px, env(safe-area-inset-right, 0px)); width: clamp(190px, 19vw, 280px); isolation: isolate; }
 .hero-badge img { display: block; width: 100%; height: auto; transform: rotate(8deg); filter: drop-shadow(0 12px 18px rgba(20, 23, 15, .16)); }
 @media (max-width: 1099px) { .hero-badge { display: none; } }
+/* Badge hover: a rainbow backlight in the badge's own shape glows out from behind it, its colours slowly flowing.
+   The span blurs; its ::before is cut to the badge shape (the blur has to come after the cut to read as light). */
+.hero-glow { position: absolute; inset: -16%; z-index: -1; pointer-events: none; filter: blur(18px); opacity: 0;
+  transform: rotate(8deg) scale(.9); transition: opacity .5s ease, transform .5s var(--ease); }
+.hero-glow::before { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(115deg, #14E0B4, #1FA9FF, #6A5CFF, #F15BB5, #14E0B4, #1FA9FF, #6A5CFF); background-size: 200% 200%;
+  -webkit-mask: url("../img/badge.webp?v=2") center / 84% no-repeat; mask: url("../img/badge.webp?v=2") center / 84% no-repeat;
+  animation: badge-glow 3.5s ease-in-out infinite alternate paused; }
+.hero-badge img { transition: transform .45s var(--ease), filter .45s ease; }
+.hero-badge:hover .hero-glow { opacity: .95; transform: rotate(8deg) scale(1.06); }
+.hero-badge:hover .hero-glow::before { animation-play-state: running; }
+.hero-badge:hover img { transform: rotate(8deg) scale(1.03); filter: drop-shadow(0 14px 22px rgba(20, 23, 15, .1)); }
+@keyframes badge-glow { to { background-position: 100% 100%; } }
+@media (prefers-reduced-motion: reduce) { .hero-glow::before { animation: none; } .hero-glow, .hero-badge img { transition: none; } }
 .film { position: relative; margin-top: 48px; border-radius: 30px; overflow: hidden; background: var(--band); aspect-ratio: 16 / 7.6; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .film figcaption { position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 999px; background: rgba(20, 23, 15, .78); color: #fff; font-size: 12px; font-weight: 800; }
