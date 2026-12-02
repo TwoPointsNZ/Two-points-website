@@ -128,3 +128,78 @@ window.TP_SHOP = window.TP_SHOP || {
 
   render();
 })();
+
+/* zoom */
+/* Store: tap a product picture to see it large, with arrows / swipe to move between products */
+(function () {
+  var shots = [].slice.call(document.querySelectorAll('.product .pshot'));
+  if (!shots.length) return;
+  var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var L = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  var box = document.createElement('div');
+  box.className = 'zoom'; box.hidden = true;
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'zoom-h');
+  box.innerHTML = '<div class="zoom-back"></div><figure class="zoom-panel">' +
+    '<button class="zoom-close" type="button" aria-label="Close">' + X + '</button>' +
+    '<div class="zoom-img"><img alt=""><span class="zoom-count"></span></div>' +
+    '<button class="zoom-nav zoom-prev" type="button" aria-label="Previous item">' + L + '</button>' +
+    '<button class="zoom-nav zoom-next" type="button" aria-label="Next item">' + R + '</button>' +
+    '<figcaption class="zoom-cap"><div><h3 id="zoom-h"></h3><p></p></div><span class="soon">Coming soon</span></figcaption></figure>';
+  document.body.appendChild(box);
+  var img = box.querySelector('.zoom-img img'), h = box.querySelector('#zoom-h'), p = box.querySelector('.zoom-cap p');
+  var count = box.querySelector('.zoom-count'), closeBtn = box.querySelector('.zoom-close');
+  var at = 0, from = null, timer = null;
+
+  function show(i) {
+    at = (i + shots.length) % shots.length;
+    var card = shots[at].closest('.product'), src = shots[at].querySelector('img');
+    img.classList.add('swap');
+    var go = function () { img.src = src.currentSrc || src.src; img.alt = src.alt; img.classList.remove('swap'); };
+    if (box.hidden) go(); else setTimeout(go, 120);
+    h.textContent = card.getAttribute('data-name') || (card.querySelector('h3') || {}).textContent || '';
+    var d = card.querySelector('p'); p.textContent = d ? d.textContent : '';
+    count.textContent = (at + 1) + ' / ' + shots.length;
+  }
+  function open(i) {
+    from = document.activeElement; show(i);
+    clearTimeout(timer); box.hidden = false; document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('open'); }); });
+    closeBtn.focus();
+  }
+  function close() {
+    box.classList.remove('open'); document.body.style.overflow = '';
+    timer = setTimeout(function () { box.hidden = true; }, 300);
+    if (from && from.focus) from.focus();
+  }
+  shots.forEach(function (s, i) {
+    var name = (s.closest('.product').getAttribute('data-name')) || 'item';
+    s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0'); s.setAttribute('aria-label', 'View larger: ' + name);
+    s.addEventListener('click', function () { open(i); });
+    s.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); } });
+  });
+  closeBtn.addEventListener('click', close);
+  box.querySelector('.zoom-back').addEventListener('click', close);
+  box.querySelector('.zoom-prev').addEventListener('click', function () { show(at - 1); });
+  box.querySelector('.zoom-next').addEventListener('click', function () { show(at + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (box.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(at - 1);
+    else if (e.key === 'ArrowRight') show(at + 1);
+    else if (e.key === 'Tab') {
+      var f = [].slice.call(box.querySelectorAll('button')), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  var sx = null, sy = 0;
+  var area = box.querySelector('.zoom-img');
+  area.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } else sx = null; }, { passive: true });
+  area.addEventListener('touchend', function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) show(at + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+})();
+/* /zoom */
