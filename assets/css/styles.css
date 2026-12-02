@@ -192,15 +192,22 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 @keyframes ab-arm { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @media (prefers-reduced-motion: reduce) { .hero-badge.down .ab, .hero-badge.up .ab { animation-duration: .01s; animation-delay: 0s; } .hero-badge.down .arm { animation: none; } }
 /* badge-mobile */
-/* Under 1100px the badge shrinks into the gap beside the headline. Tap does nothing here (no room for the abseilers). */
+/* Under 1100px: smaller badge in the gap beside the headline, no tap/abseilers, glow runs on its own. */
 @media (max-width: 1099px) {
   .hero-badge { top: 14px; right: 14px; width: 150px; pointer-events: none; }
-  .hero-badge .badge-abs, .hero-badge .hero-glow { display: none; }
+  .hero-badge .badge-abs { display: none; }
+  .hero-badge .hero-glow { inset: -10%; filter: blur(12px); opacity: .8; transform: rotate(8deg) scale(1); }
+  .hero-badge .hero-glow::before { animation-play-state: running; }
 }
 @media (max-width: 899px) { .hero-badge { top: 16px; width: 104px; } }
 @media (max-width: 699px) { .hero-badge { top: 12px; width: min(94px, calc(100vw - 344px)); } }
-@media (max-width: 413px) { .hero-badge { top: 62px; width: min(108px, calc(100vw - 246px)); } }
-@media (max-width: 339px) { .hero-badge { top: 84px; } }
+/* phones: centred in the gap right of "rule of rope access:" (text ends 216px in), between the pill and "Two points." */
+@media (max-width: 479px) { .hero-badge { --bw: min(84px, calc(100vw - 262px)); width: var(--bw); top: calc(110px - var(--bw) * .375); right: calc((100vw - 196px) / 2 - var(--bw) / 2); } }
+@media (max-width: 339px) { .hero-badge { top: calc(131px - var(--bw) * .375); } }
+@media (max-width: 1099px) and (prefers-reduced-motion: reduce) { .hero-badge .hero-glow::before { animation: none; } }
+/* phones up to 479px: lead-in always on two lines so the badge has its gap */
+.hero h1 .lead-in .lb { display: none; }
+@media (max-width: 479px) { .hero h1 .lead-in .lb { display: inline; } }
 /* /badge-mobile */
 .film { position: relative; margin-top: 48px; border-radius: 30px; overflow: hidden; background: var(--band); aspect-ratio: 16 / 7.6; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
