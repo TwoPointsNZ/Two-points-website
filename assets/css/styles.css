@@ -142,9 +142,10 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 .hero-row p { font-size: clamp(18px, 2vw, 22px); line-height: 1.45; font-weight: 500; letter-spacing: -.015em; color: var(--ink-2); max-width: 33em; text-wrap: pretty; }
 .hero-row p b { color: var(--ink); font-weight: 800; }
 .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
-/* Badge: tipped like a sticker in the space beside the headline (laptops and up) */
+/* Badge: tipped like a sticker in the top right corner of the hero (laptops and up); the extra right offset
+   keeps the tipped corners on the content edge */
 .hero { position: relative; }
-.hero-badge { position: absolute; top: 44px; right: max(20px, env(safe-area-inset-right, 0px)); width: clamp(190px, 19vw, 280px); isolation: isolate; }
+.hero-badge { position: absolute; top: 30px; right: calc(max(20px, env(safe-area-inset-right, 0px)) + clamp(190px, 19vw, 280px) * .047); width: clamp(190px, 19vw, 280px); isolation: isolate; }
 .hero-badge img { display: block; width: 100%; height: auto; transform: rotate(8deg); filter: drop-shadow(0 12px 18px rgba(20, 23, 15, .16)); }
 @media (max-width: 1099px) { .hero-badge { display: none; } }
 /* Badge hover: a rainbow backlight in the badge's own shape glows out from behind it, its colours slowly flowing.
