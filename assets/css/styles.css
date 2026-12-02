@@ -145,7 +145,8 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 /* Badge: tipped like a sticker in the top right corner of the hero (laptops and up); the extra right offset
    keeps the tipped corners on the content edge */
 .hero { position: relative; }
-.hero-badge { position: absolute; top: 30px; right: calc(max(20px, env(safe-area-inset-right, 0px)) + clamp(190px, 19vw, 280px) * .047); width: clamp(190px, 19vw, 280px); isolation: isolate; }
+#main { overflow-x: clip; }  /* the badge glow may reach the window edge; never scroll sideways for it */
+.hero-badge { position: absolute; top: 30px; right: calc(max(20px, env(safe-area-inset-right, 0px)) + clamp(190px, 19vw, 280px) * .047 - clamp(0px, (100vw - 100%) / 2 - 32px, 90px)); width: clamp(190px, 19vw, 280px); isolation: isolate; }
 .hero-badge img { display: block; width: 100%; height: auto; transform: rotate(8deg); filter: drop-shadow(0 12px 18px rgba(20, 23, 15, .16)); }
 @media (max-width: 1099px) { .hero-badge { display: none; } }
 /* Badge hover: a rainbow backlight in the badge's own shape glows out from behind it, its colours slowly flowing.
@@ -187,7 +188,10 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
   54% { transform: translateY(-62px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
   100% { transform: translateY(0); } }
 @keyframes ab-up { from { transform: translateY(0); } to { transform: translateY(var(--hide)); } }
-@media (prefers-reduced-motion: reduce) { .hero-badge.down .ab, .hero-badge.up .ab { animation-duration: .01s; animation-delay: 0s; } }
+.badge-abs .arm { transform-box: fill-box; transform-origin: 0% 100%; }
+.hero-badge.down .arm { animation: ab-arm 1.2s ease-in-out .6s infinite alternate; }
+@keyframes ab-arm { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@media (prefers-reduced-motion: reduce) { .hero-badge.down .ab, .hero-badge.up .ab { animation-duration: .01s; animation-delay: 0s; } .hero-badge.down .arm { animation: none; } }
 .film { position: relative; margin-top: 48px; border-radius: 30px; overflow: hidden; background: var(--band); aspect-ratio: 16 / 7.6; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .film figcaption { position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 999px; background: rgba(20, 23, 15, .78); color: #fff; font-size: 12px; font-weight: 800; }
