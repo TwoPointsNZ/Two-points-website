@@ -306,4 +306,13 @@
   var year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 
+  /* Hero badge: a click sends the two abseilers down from behind it, another brings them back up */
+  var hb = $('.hero-badge');
+  if (hb) hb.addEventListener('click', function () {
+    var down = !hb.classList.contains('down');
+    hb.classList.toggle('down', down);
+    hb.classList.toggle('up', !down);
+    hb.setAttribute('aria-pressed', String(down));
+    hb.setAttribute('aria-label', down ? 'Bring the abseilers back up' : 'Send the abseilers down');
+  });
 })();
