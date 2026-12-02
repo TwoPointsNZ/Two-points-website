@@ -142,6 +142,11 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 .hero-row p { font-size: clamp(18px, 2vw, 22px); line-height: 1.45; font-weight: 500; letter-spacing: -.015em; color: var(--ink-2); max-width: 33em; text-wrap: pretty; }
 .hero-row p b { color: var(--ink); font-weight: 800; }
 .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+/* Badge: tipped like a sticker in the space beside the headline (laptops and up) */
+.hero { position: relative; }
+.hero-badge { position: absolute; top: 44px; right: max(20px, env(safe-area-inset-right, 0px)); width: clamp(190px, 19vw, 280px); pointer-events: none; }
+.hero-badge img { display: block; width: 100%; height: auto; transform: rotate(8deg); filter: drop-shadow(0 12px 18px rgba(20, 23, 15, .16)); }
+@media (max-width: 1099px) { .hero-badge { display: none; } }
 .film { position: relative; margin-top: 48px; border-radius: 30px; overflow: hidden; background: var(--band); aspect-ratio: 16 / 7.6; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .film figcaption { position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 999px; background: rgba(20, 23, 15, .78); color: #fff; font-size: 12px; font-weight: 800; }
