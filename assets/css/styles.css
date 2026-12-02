@@ -148,7 +148,6 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 #main { overflow-x: clip; }  /* the badge glow may reach the window edge; never scroll sideways for it */
 .hero-badge { position: absolute; top: 30px; right: calc(max(20px, env(safe-area-inset-right, 0px)) + clamp(190px, 19vw, 280px) * .047 - clamp(0px, (100vw - 100%) / 2 - 32px, 90px)); width: clamp(190px, 19vw, 280px); isolation: isolate; }
 .hero-badge img { display: block; width: 100%; height: auto; transform: rotate(8deg); filter: drop-shadow(0 12px 18px rgba(20, 23, 15, .16)); }
-@media (max-width: 1099px) { .hero-badge { display: none; } }
 /* Badge hover: a rainbow backlight in the badge's own shape glows out from behind it, its colours slowly flowing.
    The span blurs; its ::before is cut to the badge shape (the blur has to come after the cut to read as light). */
 .hero-glow { position: absolute; inset: -16%; z-index: -1; pointer-events: none; filter: blur(18px); opacity: 0;
@@ -192,6 +191,17 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 .hero-badge.down .arm { animation: ab-arm 1.2s ease-in-out .6s infinite alternate; }
 @keyframes ab-arm { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @media (prefers-reduced-motion: reduce) { .hero-badge.down .ab, .hero-badge.up .ab { animation-duration: .01s; animation-delay: 0s; } .hero-badge.down .arm { animation: none; } }
+/* badge-mobile */
+/* Under 1100px the badge shrinks into the gap beside the headline. Tap does nothing here (no room for the abseilers). */
+@media (max-width: 1099px) {
+  .hero-badge { top: 14px; right: 14px; width: 150px; pointer-events: none; }
+  .hero-badge .badge-abs, .hero-badge .hero-glow { display: none; }
+}
+@media (max-width: 899px) { .hero-badge { top: 16px; width: 104px; } }
+@media (max-width: 699px) { .hero-badge { top: 12px; width: min(94px, calc(100vw - 344px)); } }
+@media (max-width: 413px) { .hero-badge { top: 62px; width: min(108px, calc(100vw - 246px)); } }
+@media (max-width: 339px) { .hero-badge { top: 84px; } }
+/* /badge-mobile */
 .film { position: relative; margin-top: 48px; border-radius: 30px; overflow: hidden; background: var(--band); aspect-ratio: 16 / 7.6; }
 .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .film figcaption { position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 999px; background: rgba(20, 23, 15, .78); color: #fff; font-size: 12px; font-weight: 800; }
