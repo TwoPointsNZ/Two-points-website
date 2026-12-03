@@ -18,6 +18,8 @@ RewriteRule ^contact/?$ /#contact [L,R=301,NE]
 RewriteRule ^offering/?$ /#services [L,R=301,NE]
 RewriteRule ^(services|our-services)/?$ /#services [L,R=301,NE]
 RewriteRule ^(projects|gallery)/?$ /#projects [L,R=301,NE]
+# Tidy store addresses: /products/nlg shows the store page, opened at that section (assets/js/shop.js does the scroll)
+RewriteRule ^products/(nlg|merch|gear|suppliers)/?$ /products.html [L]
 RewriteRule ^(shop|store|products)/?$ /products.html [L,R=301,NE]
 RewriteRule ^index\.html$ / [L,R=301]
 </IfModule>

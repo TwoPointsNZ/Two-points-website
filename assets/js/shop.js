@@ -203,3 +203,12 @@ window.TP_SHOP = window.TP_SHOP || {
   }, { passive: true });
 })();
 /* /zoom */
+
+/* tidy addresses: /products/nlg opens the store page at that section */
+(function () {
+  var m = /^\/products\/([a-z]+)\/?$/.exec(location.pathname);
+  var el = m && document.getElementById(m[1]);
+  if (!el) return;
+  var go = function () { var h = document.querySelector('header.top'); window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - (h ? h.offsetHeight : 0) + 40); };
+  go(); window.addEventListener('load', go);
+})();
