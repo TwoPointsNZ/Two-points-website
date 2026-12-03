@@ -314,6 +314,17 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .product .sizes { margin-top: auto; }
 .product .sizes ~ .add { margin-top: 0; }
 .product > :nth-last-child(2) { margin-bottom: 8px; }
+/* NLG gear: real product photos (white studio shots), a quiet spec line, and an Ask link in place of the cart button */
+.pshot.shot { background: #fff; border: 1.5px solid var(--line); }
+.pshot.shot img { object-fit: contain; }
+.pgroup { margin: 54px 0 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+.head + .pgroup { margin-top: 0; }
+.product .pspec { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.product .pact { justify-content: space-between; }
+.product .ask { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.product .ask svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+.product .ask:hover svg { transform: translateX(3px); }
+.pcredit { margin-top: 34px; font-size: 13px; color: var(--ink-3); }
 .dibs { align-items: center; }
 .dibs .lines { margin-top: 0; }
 

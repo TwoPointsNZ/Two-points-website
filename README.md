@@ -27,6 +27,7 @@ Upload the folder as-is to any static host (GitHub Pages, Netlify, Cloudflare Pa
 `products.html` is the shop page. It is set to **Coming soon**: products are shown as a first look, with no prices, sizes or cart. The full shop (prices, sizes, cart drawer and Shopify checkout in `assets/js/shop.js`) is in the git history just before the commit "Shop: coming soon", ready to bring back.
 
 - While the shop is "coming soon", each product shows a solid silhouette (`assets/img/shop/*-soon.png`), cut from AI-generated example product images. The full-colour example photos are in the git history, before the commit "Shop: silhouettes".
+- The NLG tool tethering section (`#nlg`) shows the 18 products Two Points will stock, with NLG's own product photos (`assets/img/shop/nlg/<NLG product code>.jpg`, trimmed and resized from NLG's reseller marketing pack) and facts from NLG's datasheets. No prices yet; each card has a Coming soon tag and an "Ask about this" email link. To add a product, copy a card and drop its photo in that folder.
 - Checkout is wired for Shopify but not connected. To connect a store: add the Headless sales channel in Shopify admin, copy its public Storefront API access token, then fill in `domain`, `storefrontToken` and the `variants` map at the top of `assets/js/shop.js`. The checkout button then creates a Shopify cart and sends the customer to Shopify's checkout.
 - The checkout request has not been tested against a live store.
 

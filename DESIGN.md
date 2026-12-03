@@ -38,6 +38,7 @@ To use it in a new project: upload `design/house-style` as a skill in Claude (Se
 - **Design and build:** made with Claude (Anthropic) in Claude Code.
 - **Type:** Plus Jakarta Sans (Tokotype, SIL Open Font License), via Google Fonts.
 - **Photos and video:** Two Points' own work.
+- **NLG product photos and specifications:** NLG (Never Let Go), from their reseller marketing pack. NLG owns its name, logo and product names.
 - **Shop silhouettes:** made with Higgsfield background removal; the descender traced from CMC's product image.
 - **Other marks:** SiteWise belongs to Site Safe New Zealand; IRATA, Petzl, CMC, Climbing Technology and the social networks own their names and marks.
 
