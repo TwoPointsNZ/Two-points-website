@@ -371,6 +371,44 @@ section[id] { scroll-margin-top: -80px; }
 .cards.projects .tags { margin-top: 2px; }
 
 /* The store teaser: heading and button, then four silhouettes */
+/* partners */
+.wm { display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; color: var(--ink); }
+.wm .t { font-weight: 800; letter-spacing: .22em; font-size: 26px; }
+.wm .n { font-weight: 800; font-size: 30px; letter-spacing: .02em; }
+.wm small { margin-top: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-3); }
+.plogo { display: block; width: auto; height: 40px; }
+.plock { display: inline-flex; align-items: center; gap: 12px; }
+.plock .pname { font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+.supplier .plock .pname { font-size: 30px; }
+.partners { padding-block: 88px 0; }
+.pstrip { display: flex; align-items: center; gap: 24px 48px; flex-wrap: wrap; padding-block: 26px; border-block: 1px solid var(--line); }
+.pstrip .eyebrow { margin-right: auto; }
+.pstrip a { display: block; filter: grayscale(1); opacity: .72; transition: opacity .2s ease, filter .2s ease; }
+.pstrip a:hover { filter: none; opacity: 1; }
+.pstrip .x { width: 1px; height: 34px; background: var(--line); }
+.suppliers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.supplier { display: flex; flex-direction: column; gap: 16px; padding: 30px 30px 26px; border-radius: 24px; border: 1.5px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box, var(--ring) border-box; box-shadow: 0 18px 30px -22px rgba(21, 23, 26, .35); }
+.supplier.mir { background: linear-gradient(#fff, #fff) padding-box, linear-gradient(315deg, #0FC9A0 0%, #1893E8 38%, #5647EE 70%, #DC47A0 100%) border-box; }
+.supplier .plogo { height: 46px; }
+.supplier > .plogo, .supplier > .plock, .supplier > .wm { align-self: flex-start; }
+.supplier h3 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.supplier p { color: var(--ink-2); font-size: 15.5px; line-height: 1.55; }
+.supplier .lbl { margin-top: 4px; font-size: 11.5px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; color: var(--ink-3); }
+.supplier ul { list-style: none; display: grid; gap: 8px; }
+.supplier li { display: flex; align-items: flex-start; gap: 10px; font-size: 15.5px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.supplier li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--rainbow); }
+.supplier .swhy { padding: 14px 16px; border-radius: 14px; background: var(--soft); color: var(--ink-2); font-size: 15px; }
+.supplier .swhy b { color: var(--ink); }
+.supplier .sfoot { margin-top: auto; padding-top: 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.supplier .soon { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--soft); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.supplier .soon::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--rainbow); }
+.supplier .ask { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 800; color: var(--ink); }
+.supplier .ask svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
+.supplier .ask:hover svg { transform: translateX(3px); }
+@media (max-width: 899px) { .suppliers { grid-template-columns: 1fr; } }
+@media (max-width: 699px) { .partners { padding-block: 64px 0; } .pstrip { gap: 18px 32px; } .pstrip .eyebrow { width: 100%; } .pstrip .x { display: none; } .supplier { padding: 24px 22px 22px; } }
+/* /partners */
 .teaser { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; margin-bottom: 38px; }
 .teaser .head { margin-bottom: 0; }
 .teaser .btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
