@@ -380,10 +380,9 @@ section[id] { scroll-margin-top: -80px; }
 .plock { display: inline-flex; align-items: center; gap: 12px; }
 .plock .pname { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1; color: var(--ink); position: relative; top: -.2em; }  /* sit the word on the mark's centre line */
 .supplier .plock .pname { font-size: 30px; }
-.partners { padding-block: 88px 0; }
-.pstrip { display: flex; align-items: center; gap: 24px 48px; flex-wrap: wrap; padding-block: 26px; border-block: 1px solid var(--line); }
+.pstrip { display: flex; align-items: center; gap: 24px 48px; flex-wrap: wrap; margin-bottom: 38px; padding-block: 22px; border-block: 1px solid var(--line); }
 .pstrip .eyebrow { margin-right: auto; }
-.pstrip a { display: block; filter: grayscale(1); opacity: .72; transition: opacity .2s ease, filter .2s ease; }
+.pstrip a { display: flex; align-items: center; filter: grayscale(1); opacity: .72; transition: opacity .2s ease, filter .2s ease; }
 .pstrip a:hover { filter: none; opacity: 1; }
 .pstrip .x { width: 1px; height: 34px; background: var(--line); }
 .suppliers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
@@ -407,7 +406,7 @@ section[id] { scroll-margin-top: -80px; }
 .supplier .ask svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
 .supplier .ask:hover svg { transform: translateX(3px); }
 @media (max-width: 899px) { .suppliers { grid-template-columns: 1fr; } }
-@media (max-width: 699px) { .partners { padding-block: 64px 0; } .pstrip { gap: 18px 32px; } .pstrip .eyebrow { width: 100%; } .pstrip .x { display: none; } .supplier { padding: 24px 22px 22px; } }
+@media (max-width: 699px) { .pstrip { gap: 18px 32px; } .pstrip .eyebrow { width: 100%; } .pstrip .x { display: none; } .supplier { padding: 24px 22px 22px; } }
 /* /partners */
 .teaser { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; margin-bottom: 38px; }
 .teaser .head { margin-bottom: 0; }
