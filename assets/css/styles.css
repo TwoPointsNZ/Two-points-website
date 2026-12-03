@@ -136,6 +136,18 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 .store-note svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
 .store-note:hover { background: #ecece6; color: var(--ink); }
 .store-note:hover svg { transform: translateX(3px); }
+/* pill-glow */
+/* The "New: merch" pill: the same slowly flowing rainbow backlight as the badge, kept tight to the pill */
+.store-note { position: relative; isolation: isolate; }
+.store-note::before { content: ""; position: absolute; inset: 0 4px; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, #14E0B4, #1FA9FF, #6A5CFF, #F15BB5, #14E0B4, #1FA9FF, #6A5CFF); background-size: 200% 200%;
+  filter: blur(10px); opacity: .85; animation: badge-glow 3.5s ease-in-out infinite alternate; }
+/* the pill's face sits above the glow so the light only shows around the edge */
+.store-note, .store-note:hover { background: transparent; }
+.store-note::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--soft); transition: background .2s ease; pointer-events: none; }
+.store-note:hover::after { background: #ecece6; }
+@media (prefers-reduced-motion: reduce) { .store-note::before { animation: none; } }
+/* /pill-glow */
 .hero h1 .lead-in { display: block; font-size: clamp(22px, 3.3vw, 44px); line-height: 1.1; letter-spacing: -.035em; }
 .hero h1 .big { display: block; font-size: clamp(60px, 16.2vw, 172px); line-height: .98; letter-spacing: -.055em; margin-top: .02em; }
 .hero-row { display: grid; grid-template-columns: minmax(0, 1.25fr) auto; gap: 28px 48px; align-items: end; margin-top: 26px; }
@@ -203,8 +215,8 @@ html.anim .store-note i { animation: note-pulse 2.6s ease-out 1.6s infinite; }
 @media (max-width: 899px) { .hero-badge { top: 16px; width: 104px; } }
 @media (max-width: 699px) { .hero-badge { top: 12px; width: min(94px, calc(100vw - 344px)); } }
 /* phones: centred between the end of "rule of rope access:" (216px in) and the screen edge, between the pill and "Two points." */
-@media (max-width: 479px) { .hero-badge { --bw: min(84px, calc(100vw - 262px)); width: var(--bw); top: calc(110px - var(--bw) * .375); right: max(10px, calc((100vw - 216px) / 2 - var(--bw) / 2 - 12px)); } }
-@media (max-width: 339px) { .hero-badge { top: calc(131px - var(--bw) * .375); } }
+@media (max-width: 479px) { .hero-badge { --bw: min(76px, calc(100vw - 262px)); width: var(--bw); top: calc(114px - var(--bw) * .375); right: max(10px, calc((100vw - 216px) / 2 - var(--bw) / 2 - 12px)); } }
+@media (max-width: 339px) { .hero-badge { top: calc(134px - var(--bw) * .375); } }
 @media (max-width: 1099px) and (prefers-reduced-motion: reduce) { .hero-badge .hero-glow::before { animation: none; } }
 /* phones up to 479px: lead-in always on two lines so the badge has its gap */
 .hero h1 .lead-in .lb { display: none; }
