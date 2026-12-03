@@ -412,7 +412,7 @@ section[id] { scroll-margin-top: -80px; }
 .supplier .ask svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease; }
 .supplier .ask:hover svg { transform: translateX(3px); }
 @media (max-width: 899px) { .suppliers { grid-template-columns: 1fr; } }
-@media (max-width: 699px) { #suppliers { padding-top: 32px; } .pstrip { gap: 18px 32px; } .pstrip .eyebrow { width: 100%; } .pstrip .x { display: none; } .supplier { padding: 24px 22px 22px; } }
+@media (max-width: 699px) { #suppliers { padding-top: 32px; } .pstrip { gap: 18px 32px; justify-content: space-evenly; } .pstrip .eyebrow { width: 100%; } .pstrip .x { display: none; } .supplier { padding: 24px 22px 22px; } }
 /* /partners */
 .teaser { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; flex-wrap: wrap; margin-bottom: 38px; }
 .teaser .head { margin-bottom: 0; }
