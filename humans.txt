@@ -2,7 +2,7 @@
 Founder, design direction: Joe Pope
 Business: Two Points Ltd, industrial rope access
 Site: https://www.twopoints.co.nz
-Location: New Zealand
+Location: Christchurch, New Zealand
 
 /* THANKS */
 Design and build: made with Claude (Anthropic)

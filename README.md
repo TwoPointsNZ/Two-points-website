@@ -61,6 +61,12 @@ sed -i -E "s#(styles\.css|main\.js)(\?v=[a-z0-9]+)?\"#\1?v=$V\"#" index.html pro
 - `robots.txt` and `sitemap.xml`: for search engines. Update `lastmod` in the sitemap after big changes.
 - `site.webmanifest`: home-screen icon details.
 
+## Being found on Google (3 Dec 2026)
+
+- The site has two halves: the on-site services (`index.html`) and the store (`products.html`). Each has its own title, description and hidden "business card" for search engines (the `application/ld+json` block in its head).
+- Home base is **Christchurch**, working NZ-wide. It is said in the page title, the description, the hero paragraph, the contact section, the footer and the business card. If the base or the services change, update all of those together.
+- The business card on the home page lists the five services, phone, email and social pages. Keep it matching what the page says.
+
 ## Design and the house-style skill
 
 - The full design system is the "Simple & Two Points House Style" artifact in Joe's Claude account. `design/house-style/` is a copy of it as a Claude skill.
