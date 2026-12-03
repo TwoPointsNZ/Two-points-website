@@ -22,7 +22,7 @@
 <link rel="author" href="/humans.txt">
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/styles.css?v=d2a7fce2">
+<link rel="stylesheet" href="/assets/css/styles.css?v=5fdb9b9e">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -70,6 +70,27 @@
     <p class="preview-note drop d3"><span class="tag lime">Coming soon</span>The shop opens soon. Here is a first look at what is on the way.</p>
   </div>
 
+  <!-- find: search + refine (assets/js/shop.js, "find" block) -->
+  <div class="wrap finder" id="find" hidden>
+    <form class="find-bar" role="search" autocomplete="off">
+      <label class="find-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <input type="search" id="find-q" aria-label="Search the store" placeholder="Search the store" enterkeyhint="search" autocapitalize="off" spellcheck="false">
+        <button class="find-x" type="button" aria-label="Clear the search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </label>
+    </form>
+    <div class="find-chips" role="group" aria-label="Refine by type">
+      <button type="button" data-f="" aria-pressed="true">All</button>
+      <button type="button" data-f="pouches" aria-pressed="false">Pouches and buckets</button>
+      <button type="button" data-f="lanyards" aria-pressed="false">Tool lanyards</button>
+      <button type="button" data-f="tethers" aria-pressed="false">Tether points and kits</button>
+      <button type="button" data-f="merch" aria-pressed="false">Merch</button>
+      <button type="button" data-f="gear" aria-pressed="false">Rope access gear</button>
+    </div>
+    <p class="find-note" aria-live="polite" hidden><span></span><button type="button" class="find-clear">Show everything</button></p>
+    <p class="find-none" hidden>Nothing matches that. <a href="mailto:Joe@twopoints.co.nz?subject=Two%20Points%20shop">Tell us what you are after</a> and we will see what we can do.</p>
+  </div>
+
   <!-- suppliers -->
   <section class="wrap" id="suppliers" aria-labelledby="suppliers-h">
     <div class="head">
@@ -110,7 +131,7 @@
       <p>The NLG range we will stock. Made to stop tools and gear falling from height. Prices to follow. Ask about anything in the meantime.</p>
     </div>
     <h3 class="pgroup">Pouches, buckets and holsters</h3>
-    <div class="products three">
+    <div class="products three" data-cat="pouches" data-keys="nlg never let go tool tethering dropped object bag bags pouch bucket holster">
       <article class="product" data-name="NLG Ascent Bucket">
         <div class="pshot shot"><img src="/assets/img/shop/nlg/101360.jpg" alt="Green NLG Ascent Bucket with a black lifting handle" loading="lazy" width="900" height="900"></div>
         <div class="pmeta"><h3>Ascent Bucket</h3></div>
@@ -155,7 +176,7 @@
       </article>
     </div>
     <h3 class="pgroup">Tool lanyards</h3>
-    <div class="products three">
+    <div class="products three" data-cat="lanyards" data-keys="nlg never let go tool tethering dropped object lanyard tether">
       <article class="product" data-name="NLG Bungee Tool Lanyard">
         <div class="pshot shot"><img src="/assets/img/shop/nlg/101372.jpg" alt="Green NLG Bungee Tool Lanyard with a locking carabiner" loading="lazy" width="900" height="900"></div>
         <div class="pmeta"><h3>Bungee Tool Lanyard</h3></div>
@@ -200,7 +221,7 @@
       </article>
     </div>
     <h3 class="pgroup">Tether points, kits and catch nets</h3>
-    <div class="products three">
+    <div class="products three" data-cat="tethers" data-keys="nlg never let go tool tethering dropped object tether kit net">
       <article class="product" data-name="NLG Tether Tape">
         <div class="pshot shot"><img src="/assets/img/shop/nlg/101355.jpg" alt="Roll of green NLG Tether Tape" loading="lazy" width="900" height="900"></div>
         <div class="pmeta"><h3>Tether Tape</h3></div>
@@ -253,7 +274,7 @@
       <span class="eyebrow">Merch</span>
       <h2 id="merch-h">Wear the mountains. <span class="quiet">On site or <em class="rb">off</em><i class="rdot end" aria-hidden="true"></i></span></h2>
     </div>
-    <div class="products">
+    <div class="products" data-cat="merch" data-keys="two points merch clothing clothes apparel wear">
       <article class="product" data-id="tee" data-name="Tees">
         <div class="pshot ph"><img src="/assets/img/shop/tee-tp.png" alt="Black tee with the Two Points badge on the chest, coming soon" loading="lazy" width="800" height="800"></div>
         <div class="pmeta"><h3>Tees</h3></div>
@@ -287,7 +308,7 @@
       <span class="eyebrow">Rope access gear</span>
       <h2 id="gear-h">Specialist kit. <span class="quiet">Picked by people who <em class="rb">use it</em><i class="rdot end" aria-hidden="true"></i></span></h2>
     </div>
-    <div class="products three">
+    <div class="products three" data-cat="gear" data-keys="rope access gear kit equipment">
       <article class="product" data-id="harness" data-name="Harnesses">
         <div class="pshot ph"><img src="/assets/img/shop/harness-soon.png" alt="Silhouette of harnesses, coming soon" loading="lazy" width="800" height="800"></div>
         <div class="pmeta"><h3>Harnesses</h3></div>
@@ -379,7 +400,7 @@
 </div>
 <button class="to-top" type="button" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 
-<script src="/assets/js/main.js?v=d2a7fce2" defer></script>
-<script src="/assets/js/shop.js?v=67c939d9" defer></script>
+<script src="/assets/js/main.js?v=5fdb9b9e" defer></script>
+<script src="/assets/js/shop.js?v=5ce28a1f" defer></script>
 </body>
 </html>

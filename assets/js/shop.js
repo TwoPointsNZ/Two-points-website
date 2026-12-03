@@ -159,8 +159,12 @@ window.TP_SHOP = window.TP_SHOP || {
     if (box.hidden) go(); else setTimeout(go, 120);
     h.textContent = card.getAttribute('data-name') || (card.querySelector('h3') || {}).textContent || '';
     var d = card.querySelector('p'); p.textContent = d ? d.textContent : '';
-    count.textContent = (at + 1) + ' / ' + shots.length;
+    var vis = shots.filter(on);
+    count.textContent = (vis.indexOf(shots[at]) + 1) + ' / ' + vis.length;
   }
+  /* arrows and swipes skip products the search has hidden */
+  function on(s) { return !s.closest('.product').classList.contains('is-off'); }
+  function step(d) { var i = at, n = shots.length; do { i = (i + d + n) % n; } while (!on(shots[i]) && i !== at); show(i); }
   function open(i) {
     from = document.activeElement; show(i);
     clearTimeout(timer); box.hidden = false; document.body.style.overflow = 'hidden';
@@ -180,13 +184,13 @@ window.TP_SHOP = window.TP_SHOP || {
   });
   closeBtn.addEventListener('click', close);
   box.querySelector('.zoom-back').addEventListener('click', close);
-  box.querySelector('.zoom-prev').addEventListener('click', function () { show(at - 1); });
-  box.querySelector('.zoom-next').addEventListener('click', function () { show(at + 1); });
+  box.querySelector('.zoom-prev').addEventListener('click', function () { step(-1); });
+  box.querySelector('.zoom-next').addEventListener('click', function () { step(1); });
   document.addEventListener('keydown', function (e) {
     if (box.hidden) return;
     if (e.key === 'Escape') close();
-    else if (e.key === 'ArrowLeft') show(at - 1);
-    else if (e.key === 'ArrowRight') show(at + 1);
+    else if (e.key === 'ArrowLeft') step(-1);
+    else if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'Tab') {
       var f = [].slice.call(box.querySelectorAll('button')), first = f[0], last = f[f.length - 1];
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -199,7 +203,7 @@ window.TP_SHOP = window.TP_SHOP || {
   area.addEventListener('touchend', function (e) {
     if (sx === null) return;
     var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) show(at + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) step(dx < 0 ? 1 : -1);
   }, { passive: true });
 })();
 /* /zoom */
@@ -212,3 +216,53 @@ window.TP_SHOP = window.TP_SHOP || {
   var go = function () { var h = document.querySelector('header.top'); window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - (h ? h.offsetHeight : 0) + 40); };
   go(); window.addEventListener('load', go);
 })();
+
+/* find */
+/* Store: a search box and refine buttons. Both narrow the same list of products; sections and group
+   headings with nothing left in them are hidden, and so is the suppliers block while a search is on. */
+(function () {
+  var bar = document.getElementById('find');
+  if (!bar) return;
+  var cards = [].slice.call(document.querySelectorAll('.products .product'));
+  if (!cards.length) return;
+  var q = document.getElementById('find-q'), x = bar.querySelector('.find-x');
+  var chips = [].slice.call(bar.querySelectorAll('.find-chips button'));
+  var note = bar.querySelector('.find-note'), noteText = note.querySelector('span'), none = bar.querySelector('.find-none');
+  var suppliers = document.getElementById('suppliers');
+  var norm = function (s) { return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); };
+  var items = cards.map(function (c) {
+    var grid = c.closest('.products');
+    return { el: c, cat: grid.getAttribute('data-cat') || '', text: ' ' + norm(c.textContent + ' ' + (c.getAttribute('data-name') || '') + ' ' + (grid.getAttribute('data-keys') || '')) };
+  });
+  var cat = '';
+  function apply() {
+    var words = norm(q.value).split(' ').filter(Boolean), shown = 0, active = !!(cat || words.length);
+    items.forEach(function (it) {
+      /* every word typed must start a word in the product's text ("lany" finds lanyards, "5 kg" finds 5 kg) */
+      var ok = (!cat || it.cat === cat) && words.every(function (w) { return it.text.indexOf(' ' + w) > -1; });
+      it.el.classList.toggle('is-off', !ok); if (ok) shown += 1;
+    });
+    [].forEach.call(document.querySelectorAll('.products'), function (g) {
+      var empty = !g.querySelector('.product:not(.is-off)');
+      g.classList.toggle('is-off', empty);
+      var h = g.previousElementSibling; if (h && h.classList.contains('pgroup')) h.classList.toggle('is-off', empty);
+    });
+    [].forEach.call(document.querySelectorAll('main section'), function (s) {
+      if (s.querySelector('.products')) s.classList.toggle('is-off', !s.querySelector('.products:not(.is-off)'));
+    });
+    if (suppliers) suppliers.classList.toggle('is-off', active);
+    document.documentElement.classList.toggle('finding', active);
+    x.hidden = !q.value;
+    note.hidden = !active || !shown; none.hidden = !!shown;
+    noteText.textContent = shown + (shown === 1 ? ' item' : ' items') + ' of ' + items.length;
+  }
+  function pick(f) { cat = f; chips.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === f ? 'true' : 'false'); }); apply(); }
+  chips.forEach(function (b) { b.addEventListener('click', function () { pick(b.getAttribute('data-f')); }); });
+  q.addEventListener('input', apply);
+  q.addEventListener('keydown', function (e) { if (e.key === 'Escape' && q.value) { q.value = ''; apply(); } });
+  bar.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); q.blur(); });
+  x.addEventListener('click', function () { q.value = ''; apply(); q.focus(); });
+  bar.querySelector('.find-clear').addEventListener('click', function () { q.value = ''; pick(''); });
+  bar.hidden = false;
+})();
+/* /find */
