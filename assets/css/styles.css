@@ -326,7 +326,9 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .product .ask:hover svg { transform: translateX(3px); }
 .pcredit { margin-top: 34px; font-size: 13px; color: var(--ink-3); }
 /* find: the store's search box and refine buttons */
-.finder { margin-top: 44px; display: grid; gap: 14px; }
+.finder { margin-top: 28px; display: grid; gap: 12px; }
+/* the search bar belongs to the intro above it; the suppliers start a clear new block below */
+.finder + #suppliers { padding-top: 80px; }
 .finder[hidden], .is-off { display: none !important; }
 .find-box { position: relative; display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 12px 0 20px; border-radius: 999px; border: 1.5px solid transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(var(--line), var(--line)) border-box; transition: box-shadow .2s ease; cursor: text; }
 .find-box:focus-within { background: linear-gradient(#fff, #fff) padding-box, var(--ring) border-box; box-shadow: 0 6px 22px -12px rgba(86, 71, 238, .45); }
@@ -356,7 +358,8 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .finding .pgroup { margin: 0 0 18px; border-top: 0; padding-top: 0; }
 .finding .products:not(.is-off) + .pgroup { margin-top: 44px; }
 @media (max-width: 699px) {
-  .finder { margin-top: 30px; }
+  .finder { margin-top: 24px; }
+  .finder + #suppliers { padding-top: 60px; }
   /* one row of refine buttons that slides sideways, out to the screen edges */
   .find-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .find-chips::-webkit-scrollbar { display: none; }
