@@ -306,13 +306,17 @@
   var year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 
-  /* Hero badge: a click sends the two abseilers down from behind it, another brings them back up */
-  var hb = $('.hero-badge');
+  /* Hero badge: a tap makes it bulge and glow, then the abseiler walks out and goes down; another tap brings him back up.
+     Taps while he is still on his way down only bulge the badge. */
+  var hb = $('.hero-badge'), hbBusy = 0;
   if (hb) hb.addEventListener('click', function () {
-    var down = !hb.classList.contains('down');
-    hb.classList.toggle('down', down);
-    hb.classList.toggle('up', !down);
-    hb.setAttribute('aria-pressed', String(down));
-    hb.setAttribute('aria-label', down ? 'Bring the abseilers back up' : 'Send the abseilers down');
+    hb.classList.remove('pop'); void hb.offsetWidth; hb.classList.add('pop');
+    if (Date.now() < hbBusy) return;
+    var on = !hb.classList.contains('on');
+    hbBusy = Date.now() + (on ? 6700 : 1000);
+    hb.classList.toggle('on', on);
+    hb.classList.toggle('off', !on);
+    hb.setAttribute('aria-pressed', String(on));
+    hb.setAttribute('aria-label', on ? 'Bring the abseiler back up' : 'Send the abseiler down');
   });
 })();
