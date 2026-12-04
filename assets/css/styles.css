@@ -167,10 +167,11 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
 /* Badge tap: the badge bulges and springs back, a rainbow backlight in its own shape glows out from behind it
    (the span blurs; its ::before is cut to the badge shape, so the blur reads as light), then a little abseiler
    (a drawn character with his drill on a green NLG tool tether) walks out from behind the mountain, checks his gear,
-   sits back over the end of the banner and abseils down on his two lines: the mainline through his descender,
-   the backup line through his back-up device. Tap again and he climbs back up and walks home.
-   He is one sprite sheet moved by main.js (see "Hero badge" there); the lines sit in their own layer behind the badge,
-   so they come straight down from behind the banner. */
+   crouches, and lowers himself down behind the banner on his two lines: the mainline through his descender,
+   the backup line through his back-up device. He comes out underneath, swings a little and gets to work.
+   Tap again and he climbs back up and walks home.
+   He is one sprite sheet moved by main.js (see "Hero badge" there). Walking, he is in the layer in front of the badge;
+   on the lines, he and the lines are in the layer behind it, so the banner hides them until they come out below. */
 .hero-glow { position: absolute; inset: -16%; z-index: -1; pointer-events: none; filter: blur(18px); opacity: 0;
   transform: rotate(8deg) scale(.9); transition: opacity .5s ease, transform .5s var(--ease); }
 .hero-glow::before { content: ""; position: absolute; inset: 0;
