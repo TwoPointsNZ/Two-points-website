@@ -166,7 +166,7 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
 .hero-badge img { display: block; width: 100%; height: auto; transform: rotate(8deg); filter: drop-shadow(0 12px 18px rgba(20, 23, 15, .16)); }
 /* Badge tap: the badge bulges and springs back, a rainbow backlight in its own shape glows out from behind it
    (the span blurs; its ::before is cut to the badge shape, so the blur reads as light), then a little abseiler
-   (holding a drill on a green NLG tool tether) walks out from behind the mountain, steps over the end of the banner and abseils down on two lines.
+   (a drawn character holding a drill on a green NLG tool tether, three poses: two walking strides and one hanging) walks out from behind the mountain, steps over the end of the banner and abseils down on two lines.
    The lines sit in their own layer behind the badge, so they come straight down from behind the banner.
    Tap again and the whole thing runs backwards: he climbs up, walks back behind the mountain, the glow fades and the badge bulges. */
 .hero-glow { position: absolute; inset: -16%; z-index: -1; pointer-events: none; filter: blur(18px); opacity: 0;
@@ -188,19 +188,19 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
 .badge-man, .badge-ropes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .badge-ropes { z-index: -1; }
 .hero-badge .bm-move { opacity: 0; }
-.badge-man .bm-leg, .badge-man .bm-arm { transform-box: fill-box; }
-.badge-man .bm-l1 { transform-origin: 100% 0%; } .badge-man .bm-l2 { transform-origin: 0% 0%; }
-.badge-man .bm-arm { transform-origin: 0% 70.6%; }  /* the shoulder */
+.badge-man .bm-w2, .badge-man .bm-hang { opacity: 0; }
 .hero-badge.on .bm-move { animation: bm-go 5.6s 1s forwards; }
-.hero-badge.on .bm-l1 { animation: bm-step .5s linear 1s 5; }
-.hero-badge.on .bm-l2 { animation: bm-step .5s linear 1s 5 reverse; }
-.hero-badge.on .bm-fig { animation: bm-bob .25s ease-in-out 1s 10 alternate; }
-.hero-badge.on .bm-arm { animation: bm-wave 1.1s ease-in-out 6.7s infinite alternate; }
+/* walking: the two stride poses swap every quarter second; at the edge he turns to face the wall and sits into his harness */
+.hero-badge.on .bm-walk { animation: bm-bob .25s ease-in-out 1s 10 alternate, bm-hide .01s 4.36s forwards; }
+.hero-badge.on .bm-w1 { animation: bm-stride-a .5s steps(1) 1s 5; }
+.hero-badge.on .bm-w2 { animation: bm-stride-b .5s steps(1) 1s 5; }
+.hero-badge.on .bm-hang { animation: bm-show .01s 4.36s forwards, bm-swing 2.6s ease-in-out 6.6s infinite; }
 .hero-badge.off .bm-move { animation: bm-back 5.6s reverse forwards; }
 .hero-badge.off .hero-glow { transition-delay: 5.65s; }
-.hero-badge.off .bm-l1 { animation: bm-step .5s linear 2.8s 5; }
-.hero-badge.off .bm-l2 { animation: bm-step .5s linear 2.8s 5 reverse; }
-.hero-badge.off .bm-fig { animation: bm-bob .25s ease-in-out 2.8s 10 alternate; }
+.hero-badge.off .bm-hang { opacity: 1; animation: bm-hide .01s 2.24s forwards; }
+.hero-badge.off .bm-walk { opacity: 0; animation: bm-show .01s 2.24s forwards, bm-bob .25s ease-in-out 3.08s 10 alternate; }
+.hero-badge.off .bm-w1 { animation: bm-stride-a .5s steps(1) 3.08s 5; }
+.hero-badge.off .bm-w2 { animation: bm-stride-b .5s steps(1) 3.08s 5; }
 @keyframes bm-go {
   0% { opacity: 1; transform: translate(445px, 262px); animation-timing-function: linear; }
   45% { transform: translate(666px, 293px); }
@@ -224,12 +224,17 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
   81% { transform: translate(688px, 540px); }
   86% { transform: translate(688px, 540px); animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
   100% { opacity: 1; transform: translate(688px, 740px); } }
-@keyframes bm-step { 25% { transform: rotate(26deg); } 75% { transform: rotate(-26deg); } }
-@keyframes bm-bob { to { transform: translateY(-1.3px); } }
-@keyframes bm-wave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes bm-bob { to { transform: translateY(-2px); } }
+@keyframes bm-stride-a { 50% { opacity: 0; } }
+@keyframes bm-stride-b { 50% { opacity: 1; } }
+@keyframes bm-show { to { opacity: 1; } }
+@keyframes bm-hide { to { opacity: 0; } }
+@keyframes bm-swing { 25% { transform: rotate(3deg); } 75% { transform: rotate(-3deg); } }
 @media (prefers-reduced-motion: reduce) {
   .hero-glow::before { animation: none; } .hero-glow, .hero-badge img { transition: none; }
-  .hero-badge.pop img, .hero-badge .bm-leg, .hero-badge .bm-fig, .hero-badge .bm-arm { animation: none !important; }
+  .hero-badge.pop img, .hero-badge .bm-w1, .hero-badge .bm-w2 { animation: none !important; }
+  .hero-badge.on .bm-walk, .hero-badge.off .bm-hang { animation: none; opacity: 0; }
+  .hero-badge.on .bm-hang, .hero-badge.off .bm-walk { animation: none; opacity: 1; }
   .hero-badge.on .bm-move, .hero-badge.off .bm-move { animation-duration: .01s; animation-delay: 0s; }
   .hero-badge.on .hero-glow, .hero-badge.off .hero-glow { transition-delay: 0s; } }
 /* badge-mobile */
