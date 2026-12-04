@@ -306,14 +306,17 @@
   var year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 
-  /* Hero badge: a tap makes it bulge and glow, then the abseiler walks out and goes down; another tap brings him back up.
-     Taps while he is still on his way down only bulge the badge. */
+  /* Hero badge: a tap makes it bulge and glow, then the abseiler walks out and goes down. Another tap runs it all
+     backwards: he climbs up and walks back behind the mountain, the glow fades, the badge bulges.
+     Taps while he is still on his way only bulge the badge. */
   var hb = $('.hero-badge'), hbBusy = 0;
   if (hb) hb.addEventListener('click', function () {
-    hb.classList.remove('pop'); void hb.offsetWidth; hb.classList.add('pop');
-    if (Date.now() < hbBusy) return;
+    var pop = function () { hb.classList.remove('pop'); void hb.offsetWidth; hb.classList.add('pop'); };
+    if (Date.now() < hbBusy) return pop();
     var on = !hb.classList.contains('on');
-    hbBusy = Date.now() + (on ? 6700 : 1000);
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    hbBusy = Date.now() + (calm ? 300 : on ? 6700 : 6500);
+    if (on || calm) pop(); else setTimeout(pop, 5750);
     hb.classList.toggle('on', on);
     hb.classList.toggle('off', !on);
     hb.setAttribute('aria-pressed', String(on));
