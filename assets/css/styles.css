@@ -166,7 +166,7 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
 .hero-badge img { display: block; width: 100%; height: auto; transform: rotate(8deg); filter: drop-shadow(0 12px 18px rgba(20, 23, 15, .16)); }
 /* Badge tap: the badge bulges and springs back, a rainbow backlight in its own shape glows out from behind it
    (the span blurs; its ::before is cut to the badge shape, so the blur reads as light), then a little abseiler
-   walks out from behind the mountain, steps over the end of the banner and abseils down on two lines.
+   (holding a drill on a green NLG tool tether) walks out from behind the mountain, steps over the end of the banner and abseils down on two lines.
    The lines sit in their own layer behind the badge, so they come straight down from behind the banner.
    Tap again and the whole thing runs backwards: he climbs up, walks back behind the mountain, the glow fades and the badge bulges. */
 .hero-glow { position: absolute; inset: -16%; z-index: -1; pointer-events: none; filter: blur(18px); opacity: 0;
@@ -190,7 +190,7 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
 .hero-badge .bm-move { opacity: 0; }
 .badge-man .bm-leg, .badge-man .bm-arm { transform-box: fill-box; }
 .badge-man .bm-l1 { transform-origin: 100% 0%; } .badge-man .bm-l2 { transform-origin: 0% 0%; }
-.badge-man .bm-arm { transform-origin: 0% 100%; }
+.badge-man .bm-arm { transform-origin: 0% 70.6%; }  /* the shoulder */
 .hero-badge.on .bm-move { animation: bm-go 5.6s 1s forwards; }
 .hero-badge.on .bm-l1 { animation: bm-step .5s linear 1s 5; }
 .hero-badge.on .bm-l2 { animation: bm-step .5s linear 1s 5 reverse; }
@@ -226,7 +226,7 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
   100% { opacity: 1; transform: translate(688px, 740px); } }
 @keyframes bm-step { 25% { transform: rotate(26deg); } 75% { transform: rotate(-26deg); } }
 @keyframes bm-bob { to { transform: translateY(-1.3px); } }
-@keyframes bm-wave { from { transform: rotate(-14deg); } to { transform: rotate(18deg); } }
+@keyframes bm-wave { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 @media (prefers-reduced-motion: reduce) {
   .hero-glow::before { animation: none; } .hero-glow, .hero-badge img { transition: none; }
   .hero-badge.pop img, .hero-badge .bm-leg, .hero-badge .bm-fig, .hero-badge .bm-arm { animation: none !important; }
