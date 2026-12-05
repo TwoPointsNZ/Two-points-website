@@ -334,7 +334,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .find-gate, .find-fizz { display: none; }
 .gate-defs { position: absolute; width: 0; height: 0; }
 @keyframes gate-turn { to { transform: rotate(360deg); } }
-@keyframes chips-in { from { transform: translateX(100vw); } to { transform: none; } }
+@keyframes chips-in { from { margin-left: 100vw; } to { margin-left: 0; } }
 @media (prefers-reduced-motion: reduce) { .find-gate svg { animation: none !important; } .find-gate, .find-fizz, .find-rail::before, .find-rail::after { transition: none !important; } }
 .find-chips button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
 .find-chips button:hover { border-color: var(--ink-3); color: var(--ink); }
@@ -399,11 +399,16 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-fizz b { position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; opacity: 0;
     background: radial-gradient(circle at 36% 32%, #fff 0, #fff 22%, rgba(214, 255, 244, .82) 58%, rgba(170, 236, 255, .9) 100%);
     box-shadow: 0 0 0 .75px rgba(31, 169, 255, .55), 0 0 4px rgba(20, 224, 180, .75); }
-  /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in) */
-  .find-rail.pre .find-chips { overflow: hidden; }
+  /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in).
+     The whole row is pushed along by a gap in front of the first button that closes up, so the buttons are ordinary
+     content of the row the whole way and are cut off at the portal exactly as they are when the row is slid by hand.
+     (They used to be moved one by one on layers of their own. On an iPhone they were then seen coming in from the edge
+     of the page, past the cut; the likely cause is that those layers were not being clipped by the row.)
+     The row is also clipped by its own outline while this plays, as a second guard on the same thing. */
+  .find-rail.pre .find-chips { overflow: hidden; -webkit-clip-path: inset(-12px 0); clip-path: inset(-12px 0); }
   .find-rail.pre .find-gate { transition: transform .75s var(--ease), opacity .4s ease; }
-  .find-rail.pre .find-chips button { transform: translateX(100vw); }
-  .find-rail.pre.in .find-chips button { animation: chips-in 1.5s cubic-bezier(.2, .62, .2, 1) both; }
+  .find-rail.pre .find-chips button:first-child { margin-left: 100vw; }
+  .find-rail.pre.in .find-chips button:first-child { animation: chips-in 1.5s cubic-bezier(.2, .62, .2, 1) both; }
   .finding main section:not(.is-off) { padding-top: 40px; }
 }
 /* /find */
