@@ -52,8 +52,24 @@
     }, { threshold: 0.1 }).observe(video);
   }
 
-  /* The drawing: two technicians come down the building on two lines each, cleaning as they go. At the bottom the
-     ropes come off, the doors slide open, they walk in and take the lift back to the roof. Then it starts again. */
+  /* The abseiler's sprite sheet (assets/img/abseiler/atlas.webp): 8 walk frames (0-7), standing (8), crouching (9) and
+     three hanging poses (10 hands on the line, 11 drill up, 12 drilling). For each frame: [x, y, width, height] of its
+     cell, then where his anchor sits in it (between his boots on the ground for frames 0-9, his harness ring for 10-12).
+     He is drawn by putting the sheet inside a small nested svg, a window: manFrame() moves the window onto one frame,
+     with his anchor at the window's own 0,0. The sheet is only fetched when it is about to be needed (manLoad). */
+  var MAN = [[0.8, 0.8, 75.2, 124.8, 36.4, 124.2], [76, 0.8, 62.4, 123.2, 28.3, 122.2], [138.4, 0.8, 61.6, 124.8, 28.1, 124.2], [200, 0.8, 63.2, 126.4, 29.3, 125.6], [263.2, 0.8, 73.6, 124.8, 35.3, 123.8], [336.8, 0.8, 63.2, 122.4, 28.9, 121.7], [400, 0.8, 65.6, 124.8, 32, 124], [465.6, 0.8, 65.6, 127.2, 31.9, 126.3], [0.8, 128, 60, 132.8, 23.8, 131.8], [60.8, 128, 68.8, 116, 27.1, 115.1], [129.6, 128, 100.8, 168.8, 50.9, 74.2], [230.4, 128, 100.8, 168.8, 50.7, 74.2], [331.2, 128, 112.8, 169.6, 62.9, 75]];
+  var manFrame = function (cell, f) {
+    var c = MAN[f];
+    cell.setAttribute('x', -c[4]); cell.setAttribute('y', -c[5]); cell.setAttribute('width', c[2]); cell.setAttribute('height', c[3]);
+    cell.setAttribute('viewBox', c[0] + ' ' + c[1] + ' ' + c[2] + ' ' + c[3]);
+  };
+  var manLoad = function (root) {
+    $$('image[data-href]', root).forEach(function (im) { if (!im.getAttribute('href')) im.setAttribute('href', im.getAttribute('data-href')); });
+  };
+
+  /* The drawing: two technicians (the same drawn abseiler as on the hero badge) stand on the roof, crouch and drop
+     their two lines each (stopper knots near the ends), then come down them, stopping to drill as they go. At the bottom
+     the ropes come off, the doors slide open, they walk in and take the lift back to the roof. Then it starts again. */
   var NS = 'http://www.w3.org/2000/svg';
   var tower = $('#tower'), wins = [];
   var scene = null;
@@ -74,34 +90,48 @@
     var seg = function (t, a, b) { return clamp((t - a) / (b - a)); };
     var ease = function (x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
     var lerp = function (a, b, t) { return a + (b - a) * t; };
-    var LOOP = 15.4, ROOF = 30, EDGE = 106, GROUND = 543, SIZE = 1.32;
+    /* ROOF and GROUND are where his boots stand; TOP is where the lines are anchored, END where they stop above the ground.
+       SIZE is how big he is drawn here against the sprite sheet. */
+    var LOOP = 15.4, ROOF = 52, GROUND = 564, TOP = 46, END = 556, SIZE = .36;
+    /* the way down: [time, height of his harness ring]. Where two in a row share a height, he has stopped to drill. */
+    var DOWN = [[1.5, 36.5], [2.9, 161], [3.6, 161], [4.9, 305], [5.6, 305], [6.9, 449], [7.6, 449], [8.2, 536]];
+    /* face: -1 looks right, 1 looks left (the sheet's hanging and standing poses look left, its walk goes right) */
     var crew = [
-      { el: $('#ab-a'), arm: $('#ab-a .arm'), cx: 107, door: 172, lag: 0, r1: $('#ra1'), r2: $('#ra2') },
-      { el: $('#ab-b'), arm: $('#ab-b .arm'), cx: 253, door: 188, lag: .4, r1: $('#rb1'), r2: $('#rb2') }
+      { el: $('#ab-a'), rope: $('#rope-a'), cx: 107, door: 172, lag: 0, face: -1 },
+      { el: $('#ab-b'), rope: $('#rope-b'), cx: 253, door: 188, lag: .4, face: 1 }
     ];
+    crew.forEach(function (m) { m.cell = $('.bm-cell', m.el); m.buzz = $('.bm-buzz', m.el); m.f = -1; });
     var ropes = $('#ropes'), doorL = $('#door-l'), doorR = $('#door-r');
     var lift = $('#lift'), liftOn = $('#lift-on'), ping = $('#lift-ping');
     scene = function (t) {
       var ys = [];
       crew.forEach(function (m) {
-        var tt = t - m.lag;
-        // over the edge, then down the wall
-        var y = tt < 1 ? ROOF : tt < 1.9 ? lerp(ROOF, EDGE, ease(seg(tt, 1, 1.9))) : lerp(EDGE, GROUND, ease(seg(tt, 1.9, 8.2)));
-        var onWall = seg(tt, 1.9, 2.6) * (1 - seg(tt, 7.6, 8.2));
-        var x = m.cx + Math.sin(tt * 2.3) * 2.6 * onWall;
-        ys.push(y);
-        m.r1.setAttribute('x2', (x - 4.5).toFixed(1)); m.r1.setAttribute('y2', Math.max(47, y - 15).toFixed(1));
-        m.r2.setAttribute('x2', (x + 4.5).toFixed(1)); m.r2.setAttribute('y2', Math.max(47, y - 15).toFixed(1));
+        var tt = t - m.lag, f = 8, x = m.cx, y = ROOF, sx = m.face, sy = 1, drill = false, done = 0, i, a, b, k;
+        if (tt < .5) f = 8;                          // standing on the roof
+        else if (tt < 1.5) f = 9;                    // crouching, letting the lines go
+        else if (tt < 8.2) {                         // on the lines: down, stop and drill, down again
+          for (i = 0; DOWN[i + 1][0] < tt; i++);
+          a = DOWN[i]; b = DOWN[i + 1]; y = lerp(a[1], b[1], ease(seg(tt, a[0], b[0]))); f = 10; done = y;
+          if (a[1] === b[1]) { k = tt - a[0]; f = k > .12 && k < .58 ? 12 : 11; drill = f === 12; }
+        } else { y = GROUND; done = GROUND; sy = 1 - .08 * (1 - seg(tt, 8.2, 8.4)); }      // boots down, standing
+        ys.push(done);
+        // the lines fall (faster as they go), jerk and wobble as they come tight; on them, he swings a little
+        var sway = f > 9 ? Math.sin(tt * 2.3) * .45 * seg(tt, 1.9, 2.6) * (1 - seg(tt, 7.6, 8.2)) : 0;
+        k = tt - 1.3;
+        var end = k < 0 ? lerp(TOP, END, Math.pow(seg(tt, .6, 1.3), 2)) : END - 3 * Math.exp(-6 * k) * Math.sin(18 * k);
+        var wob = k > 0 ? .25 * Math.exp(-3.5 * k) * Math.sin(11 * k) : 0;
+        m.rope.setAttribute('transform', 'rotate(' + (sway + wob).toFixed(2) + ' ' + m.cx + ' ' + TOP + ') translate(' + m.cx + ' ' + end.toFixed(1) + ') scale(' + m.face * SIZE + ' ' + SIZE + ')');
         // ropes off, walk to the doors, and in
-        var walk = ease(seg(t, 9.4, 10.9)), inside = seg(t, 10.35, 10.9);
-        if (walk > 0) { x = lerp(m.cx, m.door, walk); if (walk < 1) y -= Math.abs(Math.sin(t * 11)) * 1.6; }
-        var s = SIZE * (1 - .14 * inside);
-        m.el.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + s.toFixed(3) + ')');
-        m.el.setAttribute('opacity', (seg(tt, 0, .7) * (1 - inside)).toFixed(3));
-        // the squeegee arm works the glass on the way down
-        m.arm.setAttribute('transform', 'rotate(' + (Math.sin(tt * 5.2) * 16 * onWall).toFixed(1) + ' 5.5 -7)');
+        var walk = ease(seg(t, 9.4, 10.9)), inside = seg(t, 10.35, 10.9), s = SIZE * (1 - .14 * inside);
+        if (walk > 0 && walk < 1) { x = lerp(m.cx, m.door, walk); f = Math.floor(Math.abs(x - m.cx) / (77.5 * SIZE) * 8) % 8; sx = -m.face; }
+        else if (walk === 1) x = m.door;
+        if (drill) x += Math.floor(t * 34) % 2 ? .2 : -.2;
+        if (f !== m.f) { manFrame(m.cell, f); m.f = f; }
+        m.buzz.setAttribute('visibility', drill && Math.floor(t * 14) % 2 ? 'visible' : 'hidden');
+        m.el.setAttribute('transform', 'rotate(' + sway.toFixed(2) + ' ' + m.cx + ' ' + TOP + ') translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (sx * s).toFixed(3) + ' ' + (sy * s).toFixed(3) + ')');
+        m.el.setAttribute('opacity', (seg(tt, 0, .5) * (1 - inside)).toFixed(3));
       });
-      ropes.setAttribute('opacity', (seg(t, .8, 1.3) * (1 - seg(t, 8.7, 9.3))).toFixed(3));
+      ropes.setAttribute('opacity', (1 - seg(t, 8.7, 9.3)).toFixed(3));
       var open = ease(seg(t, 8.9, 9.5)) - ease(seg(t, 10.9, 11.5));
       doorL.setAttribute('transform', 'translate(' + (-27 * open).toFixed(1) + ' 0)');
       doorR.setAttribute('transform', 'translate(' + (27 * open).toFixed(1) + ' 0)');
@@ -115,6 +145,9 @@
       wins.forEach(function (w) { w.rect.classList.toggle('done', fresh && w.mid < ys[w.who] + 6); });
       return LOOP;
     };
+    /* fetch his sprite sheet shortly before the drawing scrolls into view */
+    if (calm || !('IntersectionObserver' in window)) manLoad(tower);
+    else new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); manLoad(tower); } }, { rootMargin: '700px' }).observe(tower);
   }
   /* It runs while it is on screen and waits while it is not. */
   function runScene() {
@@ -309,22 +342,19 @@
   /* Hero badge: a tap makes it bulge and glow, then the abseiler walks out, checks his gear, crouches, drops his two
      lines, lowers himself down them behind the banner, comes out underneath and gets the drill out. Another tap sends him back
      up and home; the glow fades and the badge bulges. A tap part-way just turns him round.
-     He is one sprite sheet (8 walk frames, standing, crouching, 3 hanging poses) shown through a small window;
+     He is one sprite sheet shown through a small window (see "The abseiler's sprite sheet" above);
      this moves the window and him along a timeline, frame by frame, so he can ease, bounce, swing and run in reverse.
      Walking he is drawn in front of the badge; on the lines he is drawn behind it, with the lines.
      The lines stay where they hang: he slides down them, and on the way home he pulls them back up. */
   var hb = $('.hero-badge'), fig = hb && $('.bm-fig', hb);
   if (fig) (function () {
     var hang = $('.bm-hang', hb), rope = $('.bm-rope', hb), buzz = $('.bm-buzz', hb), cells = [$('.bm-cell', fig), $('.bm-cell', hang)];
-    /* the sheet: for each frame [x, y, width, height] of its cell, then where his anchor sits in it
-       (between his boots on the ground for frames 0-9, his harness ring for the hanging frames 10-12). All in badge units (the badge is 720 wide). */
-    var F = [[0.8, 0.8, 75.2, 124.8, 36.4, 124.2], [76, 0.8, 62.4, 123.2, 28.3, 122.2], [138.4, 0.8, 61.6, 124.8, 28.1, 124.2], [200, 0.8, 63.2, 126.4, 29.3, 125.6], [263.2, 0.8, 73.6, 124.8, 35.3, 123.8], [336.8, 0.8, 63.2, 122.4, 28.9, 121.7], [400, 0.8, 65.6, 124.8, 32, 124], [465.6, 0.8, 65.6, 127.2, 31.9, 126.3], [0.8, 128, 60, 132.8, 23.8, 131.8], [60.8, 128, 68.8, 116, 27.1, 115.1], [129.6, 128, 100.8, 168.8, 50.9, 74.2], [230.4, 128, 100.8, 168.8, 50.7, 74.2], [331.2, 128, 112.8, 169.6, 62.9, 75]];
     var LEAD = .9, END = 7.6, STRIDE = 77.5;      /* seconds before he appears; seconds to the bottom; ground covered by one walk cycle */
     var t = -LEAD, on = false, last = 0, raf = 0, idle = 0, ph = 0, amp = 0, cur = -1, cut = 0, seen = true;
     var ease = function (p) { p = clamp(p); return p * p * (3 - 2 * p); };
     var set = function (el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
     var pop = function () { hb.classList.remove('pop'); void hb.offsetWidth; hb.classList.add('pop'); };
-    var load = function () { $$('image', hb).forEach(function (im) { if (!im.getAttribute('href')) im.setAttribute('href', im.getAttribute('data-href')); }); };
+    var load = function () { manLoad(hb); };
 
     /* where he is and which frame, at time t: [frame, x, y, mirror] */
     var pose = function (t, u) {
@@ -348,11 +378,10 @@
 
     var draw = function (now, dt) {
       if (t < 0) { set(fig, 'visibility', 'hidden'); set(hang, 'visibility', 'hidden'); set(rope, 'visibility', 'hidden'); return; }
-      var p = pose(t, idle), f = p[0], x = p[1], y = p[2], sx = p[3], sy = 1, c = F[f], back = f > 9, cell = cells[+back], free = back && y > 520, k, r, q, a;
+      var p = pose(t, idle), f = p[0], x = p[1], y = p[2], sx = p[3], sy = 1, back = f > 9, cell = cells[+back], free = back && y > 520, k, r, q, a;
       if (f !== cur) {                              /* new frame: move the window over the sheet */
         if (f > 7 && cur > 7) cut = now;
-        set(cell, 'x', String(-c[4])); set(cell, 'y', String(-c[5])); set(cell, 'width', String(c[2])); set(cell, 'height', String(c[3]));
-        set(cell, 'viewBox', c[0] + ' ' + c[1] + ' ' + c[2] + ' ' + c[3]);
+        manFrame(cell, f);
         cur = f;
       }
       k = Math.max(0, 1 - (now - cut) / .16); sx *= 1 + .07 * k; sy -= .07 * k;       /* a little squash on each change of pose */
