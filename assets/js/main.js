@@ -69,7 +69,7 @@
 
   /* The drawing: two technicians (the same drawn abseiler as on the hero badge) stand on the roof, crouch and drop
      their two lines each (stopper knots near the ends), then come down them, stopping to drill as they go. At the bottom
-     the ropes come off, the doors slide open, they walk in and take the lift back to the roof. Then it starts again. */
+     the ropes and their anchors come off, the doors slide open, they walk in and take the lift back to the roof. Then it starts again. */
   var NS = 'http://www.w3.org/2000/svg';
   var tower = $('#tower'), wins = [];
   var scene = null;
@@ -97,8 +97,8 @@
     var DOWN = [[1.5, 36.5], [2.9, 161], [3.6, 161], [4.9, 305], [5.6, 305], [6.9, 449], [7.6, 449], [8.2, 536]];
     /* face: -1 looks right, 1 looks left (the sheet's hanging and standing poses look left, its walk goes right) */
     var crew = [
-      { el: $('#ab-a'), rope: $('#rope-a'), cx: 107, door: 172, lag: 0, face: -1 },
-      { el: $('#ab-b'), rope: $('#rope-b'), cx: 253, door: 188, lag: .4, face: 1 }
+      { el: $('#ab-a'), rope: $('#rope-a'), anchor: $('#anchor-a'), cx: 107, door: 172, lag: 0, face: -1 },
+      { el: $('#ab-b'), rope: $('#rope-b'), anchor: $('#anchor-b'), cx: 253, door: 188, lag: .4, face: 1 }
     ];
     crew.forEach(function (m) { m.cell = $('.bm-cell', m.el); m.buzz = $('.bm-buzz', m.el); m.f = -1; });
     var ropes = $('#ropes'), doorL = $('#door-l'), doorR = $('#door-r');
@@ -130,6 +130,8 @@
         m.buzz.setAttribute('visibility', drill && Math.floor(t * 14) % 2 ? 'visible' : 'hidden');
         m.el.setAttribute('transform', 'rotate(' + sway.toFixed(2) + ' ' + m.cx + ' ' + TOP + ') translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + (sx * s).toFixed(3) + ' ' + (sy * s).toFixed(3) + ')');
         m.el.setAttribute('opacity', (seg(tt, 0, .5) * (1 - inside)).toFixed(3));
+        // his two anchors are set as he arrives on the roof, and go when the ropes come off
+        m.anchor.setAttribute('opacity', (seg(tt, .15, .55) * (1 - seg(t, 8.7, 9.3))).toFixed(3));
       });
       ropes.setAttribute('opacity', (1 - seg(t, 8.7, 9.3)).toFixed(3));
       var open = ease(seg(t, 8.9, 9.5)) - ease(seg(t, 10.9, 11.5));
