@@ -274,29 +274,44 @@ window.TP_SHOP = window.TP_SHOP || {
       rail.style.setProperty('--ol', open(x));
       rail.style.setProperty('--or', open(max - x));
     };
-    /* The ripple: while the row is moving and a button is part-way through an open portal, that portal sends out
-       a ring of light and its rims give a quick swell, about four times a second. Still, or with only a gap at
-       the portal, it stays calm. */
-    var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches), last = 0;
-    var side = function (c) {
-      var g = rail.querySelector('.find-gate.' + c);
-      return { rings: [].slice.call(g.querySelectorAll('b')), rims: [g.querySelector('.g-rim'), g.querySelector('.g-rim2')], n: 0 };
-    };
+    /* The portal reacts to what goes through it. While the row is moving and a button is part-way through an open
+       portal, that portal is "busy": it lights up and its swirl spins faster (the look is in the stylesheet). Each
+       time a new button starts through, it also gulps: a quick springy bulge. Still, or with only a gap at the
+       portal, it is calm. */
+    var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches), still = 0;
+    var side = function (c) { var g = rail.querySelector('.find-gate.' + c); return { gate: g, swirl: g.querySelector('.g-swirl'), at: -1, on: false, t: 0 }; };
     var ends = { l: side('l'), r: side('r') };
-    var ripple = function (c) {
-      var e = ends[c], ring = e.rings[e.n++ % e.rings.length];
-      if (calm || !ring || !ring.animate) return;
-      ring.animate([{ transform: 'scale(.12)', opacity: 0 }, { opacity: .95, offset: .2 }, { transform: 'scale(1)', opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.2, .6, .4, 1)' });
-      e.rims.forEach(function (s, i) { if (s) s.animate([{ scale: 1 }, { scale: i ? 1.05 : .93, offset: .35 }, { scale: 1 }], { duration: 650, easing: 'ease-in-out' }); });
+    var at = function (x) {
+      for (var i = 0; i < chips.length; i++) { var r = chips[i].getBoundingClientRect(); if (r.width && r.left + 2 < x && x < r.right - 2) return i; }
+      return -1;
     };
-    var passing = function (x) { return chips.some(function (b) { return b.offsetLeft + 2 < x && x < b.offsetLeft + b.offsetWidth - 2; }); };
+    var gulp = function (e) {
+      var now = Date.now();
+      if (!e.gate.animate || now - e.t < 170) return;
+      e.t = now;
+      e.gate.animate([{ scale: '1 1' }, { scale: '1.42 1.13', offset: .3 }, { scale: '.9 .98', offset: .68 }, { scale: '1 1' }], { duration: 540, easing: 'ease-out' });
+    };
+    var set = function (c, i) {
+      var e = ends[c], on = i >= 0;
+      if (on && i !== e.at) gulp(e);
+      e.at = i;
+      if (on === e.on) return;
+      e.on = on;
+      e.gate.classList.toggle('busy', on);
+      var spin = e.swirl && e.swirl.getAnimations ? e.swirl.getAnimations()[0] : null;
+      if (spin && spin.updatePlaybackRate) spin.updatePlaybackRate(on ? 3 : 1);
+    };
+    var sense = function (moving) {
+      var box = row.getBoundingClientRect(), max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
+      set('l', moving && x > 20 ? at(box.left) : -1);
+      set('r', moving && max - x > 20 ? at(box.right) : -1);
+    };
     row.addEventListener('scroll', function () {
       gates();
-      var now = Date.now(), x = row.scrollLeft, max = row.scrollWidth - row.clientWidth;
-      if (calm || now - last < 240) return;
-      last = now;
-      if (x > 20 && passing(x)) ripple('l');
-      if (max - x > 20 && passing(x + row.clientWidth)) ripple('r');
+      if (calm) return;
+      sense(true);
+      clearTimeout(still);
+      still = setTimeout(function () { sense(false); }, 150);
     }, { passive: true });
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,
        and the buttons come sliding out of it into their places. */
@@ -311,7 +326,8 @@ window.TP_SHOP = window.TP_SHOP || {
           waiting = false; gates();
           setTimeout(function () {
             rail.classList.add('in');
-            [0, 220, 440, 680, 950].forEach(function (ms) { setTimeout(function () { ripple('r'); }, ms); });
+            var t0 = Date.now(), watch = function () { if (Date.now() - t0 < 1350) { sense(true); requestAnimationFrame(watch); } else sense(false); };
+            requestAnimationFrame(watch);
             setTimeout(function () { rail.classList.remove('pre', 'in'); gates(); }, 1600);
           }, 700);
         }, 350);
