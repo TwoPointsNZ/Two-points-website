@@ -274,28 +274,39 @@ window.TP_SHOP = window.TP_SHOP || {
       rail.style.setProperty('--ol', open(x));
       rail.style.setProperty('--or', open(max - x));
     };
-    /* Little bubbles in the portals. While the row is moving and a button is part-way through an open portal, a
-       bubble of light rises somewhere in that portal's swirl every so often, drifts a little way round and pops.
-       Still, or with only a gap at the portal, there are none. */
+    /* Little bubbles where a button goes into a portal. While the row is moving and a button is part-way through an
+       open portal, bubbles of light rise right at the spot where it goes in: along the cut and just above and below
+       the button there. A few come at once as a new button starts through, then one every so often while it keeps
+       going. They drift a touch further into the portal and pop. Still, or with only a gap at the portal, none. */
     var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches);
-    var side = function (c) { return { dots: [].slice.call(rail.querySelectorAll('.find-gate.' + c + ' b')), n: 0, t: 0 }; };
+    var side = function (c) { return { dots: [].slice.call(rail.querySelectorAll('.find-gate.' + c + ' b')), n: 0, t: 0, at: -1 }; };
     var ends = { l: side('l'), r: side('r') };
     var through = function (x) {
-      return chips.some(function (b) { var r = b.getBoundingClientRect(); return r.width && r.left + 2 < x && x < r.right - 2; });
+      for (var i = 0; i < chips.length; i++) { var r = chips[i].getBoundingClientRect(); if (r.width && r.left + 2 < x && x < r.right - 2) return i; }
+      return -1;
     };
-    var bubble = function (c) {
-      var e = ends[c], now = Date.now(), d = e.dots[e.n % e.dots.length];
-      if (!d || !d.animate || now - e.t < 150) return;
-      e.t = now; e.n++;
-      var a = Math.round(Math.random() * 230 - 115), r = Math.round(9 + Math.random() * 21), s = .55 + Math.random() * .75;
-      var at = function (turn, size) { return 'rotate(' + (a + turn) + 'deg) translateX(' + r + 'px) scale(' + size.toFixed(2) + ')'; };
-      d.animate([{ transform: at(0, 0), opacity: 0 }, { transform: at(12, s), opacity: 1, offset: .3 }, { transform: at(32, s), opacity: .9, offset: .78 }, { transform: at(40, s * 1.5), opacity: 0 }],
-        { duration: 720 + Math.round(Math.random() * 320), easing: 'ease-out' });
+    /* places are in the portal's own pixels, from its middle: across is out past the cut (the portal is drawn squashed
+       to two fifths of its width, and the left one is a mirror image, so "out" is the same for both), down is down */
+    var bubble = function (e) {
+      var d = e.dots[e.n++ % e.dots.length];
+      if (!d || !d.animate) return;
+      var y = Math.random() * 60 - 30, x = Math.abs(y) > 25 ? Math.random() * 14 - 5 : 3 + Math.random() * 11, s = .5 + Math.random() * .6;
+      var at = function (out, size) { return 'translate(' + (x + out).toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(' + size.toFixed(2) + ')'; };
+      d.animate([{ transform: at(0, 0), opacity: 0 }, { transform: at(2, s), opacity: 1, offset: .3 }, { transform: at(6, s), opacity: .9, offset: .78 }, { transform: at(8, s * 1.5), opacity: 0 }],
+        { duration: 620 + Math.round(Math.random() * 280), easing: 'ease-out' });
+    };
+    var feed = function (c, i) {
+      var e = ends[c], now = Date.now(), fresh = i >= 0 && i !== e.at;
+      e.at = i;
+      if (i < 0 || (!fresh && now - e.t < 170)) return;
+      e.t = now;
+      bubble(e);
+      if (fresh) { bubble(e); bubble(e); }
     };
     var sense = function () {
       var box = row.getBoundingClientRect(), max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
-      if (x > 20 && through(box.left)) bubble('l');
-      if (max - x > 20 && through(box.right)) bubble('r');
+      feed('l', x > 20 ? through(box.left) : -1);
+      feed('r', max - x > 20 ? through(box.right) : -1);
     };
     row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,

@@ -374,7 +374,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-gate .g-rim { animation: gate-turn 8s linear infinite reverse; }
   .find-gate .g-rim2 { animation: gate-turn 5.5s linear infinite; }
   /* little bubbles of light: six of them wait unseen in each portal. While a button is going through it, shop.js lets
-     them rise one after another at odd spots in the swirl, drift a little way round with it and pop. Nothing else changes. */
+     them rise right where the button goes in, along the cut and just above and below it, drift a touch further in and pop. */
   .find-gate b { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; opacity: 0;
     background: radial-gradient(circle at 40% 38%, #fff 0, #f1fff9 38%, rgba(201, 255, 241, .8) 68%, rgba(201, 255, 241, 0) 100%); }
   /* how far open each portal is, 0 to 1 (--ol, --or), follows the row as it slides: shop.js sets them from how far
