@@ -265,10 +265,10 @@ window.TP_SHOP = window.TP_SHOP || {
   bar.querySelector('.find-clear').addEventListener('click', function () { q.value = ''; pick(''); });
   bar.hidden = false;
   /* The portals at the ends of the refine row (phones, where the row slides sideways). How far open each one is
-     follows the row: shut with nothing left to slide to on its side, fully open once there is 48px or more. */
+     follows the row: shut with nothing left to slide to on its side, fully open once there is 90px or more. */
   var rail = bar.querySelector('.find-rail'), row = bar.querySelector('.find-chips');
   if (rail) {
-    var open = function (left) { var t = Math.max(0, Math.min(1, left / 48)); return Math.sin(t * Math.PI / 2).toFixed(3); };
+    var open = function (left) { var t = Math.max(0, Math.min(1, left / 90)); return Math.sin(t * Math.PI / 2).toFixed(3); };
     var gates = function () {
       var max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
       rail.style.setProperty('--ol', open(x));
@@ -289,7 +289,7 @@ window.TP_SHOP = window.TP_SHOP || {
           setTimeout(function () {
             rail.classList.add('in');
             setTimeout(function () { rail.classList.remove('pre', 'in'); gates(); }, 1600);
-          }, 450);
+          }, 700);
         }, 350);
       }, { threshold: .9 });
       seen.observe(rail);
