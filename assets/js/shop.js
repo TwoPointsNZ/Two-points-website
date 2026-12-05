@@ -265,7 +265,7 @@ window.TP_SHOP = window.TP_SHOP || {
   bar.querySelector('.find-clear').addEventListener('click', function () { q.value = ''; pick(''); });
   bar.hidden = false;
   /* The portals at the ends of the refine row (phones, where the row slides sideways):
-     each is open only while there are more buttons on its side, and both brighten while the row moves. */
+     each is open only while there are more buttons on its side, and both swell a little while the row moves. */
   var rail = bar.querySelector('.find-rail'), row = bar.querySelector('.find-chips'), still;
   if (rail) {
     var gates = function () {
@@ -273,9 +273,13 @@ window.TP_SHOP = window.TP_SHOP || {
       rail.classList.toggle('more-l', row.scrollLeft > 6);
       rail.classList.toggle('more-r', row.scrollLeft < max - 6);
     };
+    /* the swirls spin all the time, and faster while the row is moving */
+    var swirls = [].slice.call(rail.querySelectorAll('.find-gate svg'));
+    var spin = function (rate) { swirls.forEach(function (s) { if (s.getAnimations) s.getAnimations().forEach(function (a) { a.playbackRate = rate; }); }); };
     row.addEventListener('scroll', function () {
-      gates(); rail.classList.add('moving');
-      clearTimeout(still); still = setTimeout(function () { rail.classList.remove('moving'); }, 160);
+      gates();
+      if (!rail.classList.contains('moving')) { rail.classList.add('moving'); spin(2.6); }
+      clearTimeout(still); still = setTimeout(function () { rail.classList.remove('moving'); spin(1); }, 160);
     }, { passive: true });
     window.addEventListener('resize', gates);
     gates();
