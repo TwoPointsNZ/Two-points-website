@@ -264,5 +264,21 @@ window.TP_SHOP = window.TP_SHOP || {
   x.addEventListener('click', function () { q.value = ''; apply(); q.focus(); });
   bar.querySelector('.find-clear').addEventListener('click', function () { q.value = ''; pick(''); });
   bar.hidden = false;
+  /* The portals at the ends of the refine row (phones, where the row slides sideways):
+     each is open only while there are more buttons on its side, and both brighten while the row moves. */
+  var rail = bar.querySelector('.find-rail'), row = bar.querySelector('.find-chips'), still;
+  if (rail) {
+    var gates = function () {
+      var max = row.scrollWidth - row.clientWidth;
+      rail.classList.toggle('more-l', row.scrollLeft > 6);
+      rail.classList.toggle('more-r', row.scrollLeft < max - 6);
+    };
+    row.addEventListener('scroll', function () {
+      gates(); rail.classList.add('moving');
+      clearTimeout(still); still = setTimeout(function () { rail.classList.remove('moving'); }, 160);
+    }, { passive: true });
+    window.addEventListener('resize', gates);
+    gates();
+  }
 })();
 /* /find */
