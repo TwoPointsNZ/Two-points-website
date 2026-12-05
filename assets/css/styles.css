@@ -374,8 +374,9 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
      colours lies over the last few pixels before the cut, so a button looks drawn in as it arrives. The tint stops a hair
      short of the cut, which leaves a sliver of the button itself showing there: a white line that is only ever as tall
      as the button is at that point, so it follows the rounded ends and is not there at all in the gaps.
-     The tint belongs to the portal and never moves, so nothing has to keep up with the sliding row. */
-  .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 16px; height: 60px; margin-top: -30px; pointer-events: none; }
+     The tint only ever darkens what is under it, so on the black selected button it does nothing and that button stays black
+     right up to the cut. It belongs to the portal and never moves, so nothing has to keep up with the sliding row. */
+  .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 16px; height: 60px; margin-top: -30px; pointer-events: none; mix-blend-mode: multiply; }
   .find-rail::before { opacity: var(--ol, 0); left: 1px; background: radial-gradient(ellipse 16px 30px at 0 50%, rgba(126, 122, 240, .44) 0, rgba(96, 170, 250, .26) 36%, rgba(120, 225, 200, .12) 66%, rgba(120, 225, 200, 0) 100%); }
   .find-rail::after { opacity: var(--or, 0); right: 1px; background: radial-gradient(ellipse 16px 30px at 100% 50%, rgba(126, 122, 240, .44) 0, rgba(96, 170, 250, .26) 36%, rgba(120, 225, 200, .12) 66%, rgba(120, 225, 200, 0) 100%); }
   /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in) */
