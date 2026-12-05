@@ -331,6 +331,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .find-gate { display: none; }
 .gate-defs { position: absolute; width: 0; height: 0; }
 @keyframes gate-turn { to { transform: rotate(360deg); } }
+@keyframes chips-in { from { transform: translateX(100vw); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .find-gate { transition: opacity .2s ease !important; } .find-gate svg { animation: none !important; } }
 .find-chips button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
 .find-chips button:hover { border-color: var(--ink-3); color: var(--ink); }
@@ -374,6 +375,10 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-rail::before { left: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, .95) 26%, rgba(255, 255, 255, .95) 74%, rgba(255, 255, 255, 0) 88%) left 0 / 1px 100% no-repeat, radial-gradient(ellipse 19px 34px at 0 50%, rgba(86, 71, 238, .6) 0, rgba(31, 169, 255, .34) 38%, rgba(20, 224, 180, .14) 68%, rgba(20, 224, 180, 0) 100%); }
   .find-rail::after { right: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, .95) 26%, rgba(255, 255, 255, .95) 74%, rgba(255, 255, 255, 0) 88%) right 0 / 1px 100% no-repeat, radial-gradient(ellipse 19px 34px at 100% 50%, rgba(86, 71, 238, .6) 0, rgba(31, 169, 255, .34) 38%, rgba(20, 224, 180, .14) 68%, rgba(20, 224, 180, 0) 100%); }
   .find-rail.more-l::before, .find-rail.more-r::after { opacity: 1; }
+  /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in) */
+  .find-rail.pre .find-chips { overflow: hidden; }
+  .find-rail.pre .find-chips button { transform: translateX(100vw); }
+  .find-rail.pre.in .find-chips button { animation: chips-in 1.5s cubic-bezier(.2, .62, .2, 1) both; }
   .finding main section:not(.is-off) { padding-top: 40px; }
 }
 /* /find */

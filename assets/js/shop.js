@@ -278,8 +278,25 @@ window.TP_SHOP = window.TP_SHOP || {
       rail.classList.add('moving');
       clearTimeout(still); still = setTimeout(function () { rail.classList.remove('moving'); }, 280);
     }, { passive: true });
-    window.addEventListener('resize', gates);
-    gates();
+    /* On phones the row starts empty. Once it is on screen the right-hand portal opens,
+       and the buttons come sliding out of it into their places. */
+    var mq = window.matchMedia, waiting = !!(mq && 'IntersectionObserver' in window && mq('(max-width: 699px)').matches && !mq('(prefers-reduced-motion: reduce)').matches);
+    window.addEventListener('resize', function () { if (!waiting) gates(); });
+    if (waiting) {
+      rail.classList.add('pre');
+      var seen = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        seen.disconnect();
+        setTimeout(function () {
+          waiting = false; gates();
+          setTimeout(function () {
+            rail.classList.add('in', 'moving');
+            setTimeout(function () { rail.classList.remove('pre', 'in', 'moving'); gates(); }, 1600);
+          }, 450);
+        }, 350);
+      }, { threshold: .9 });
+      seen.observe(rail);
+    } else gates();
   }
 })();
 /* /find */
