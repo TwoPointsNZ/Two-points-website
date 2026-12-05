@@ -367,7 +367,11 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-gate svg:first-child { animation-duration: 8s; animation-direction: reverse; }
   .more-l .find-gate.l, .more-r .find-gate.r { opacity: 1; transform: scale(var(--sx), 1); }
   .moving.more-l .find-gate.l, .moving.more-r .find-gate.r { transform: scale(calc(var(--sx) * 1.18), 1.07); }
-  /* the buttons are cut off dead straight down the middle of an open portal: gone the moment they touch it */
+  /* the buttons are cut off dead straight down the middle of an open portal. Over their last few pixels they thin out,
+     so the swirl shows through and tints them, and a hairline of the button is left solid at the cut like a bevelled edge. */
+  .find-chips { -webkit-mask-image: linear-gradient(90deg, #000 0 1px, rgba(0, 0, 0, var(--la, 1)) 1px, #000 15px, #000 calc(100% - 15px), rgba(0, 0, 0, var(--ra, 1)) calc(100% - 1px), #000 calc(100% - 1px) 100%); mask-image: linear-gradient(90deg, #000 0 1px, rgba(0, 0, 0, var(--la, 1)) 1px, #000 15px, #000 calc(100% - 15px), rgba(0, 0, 0, var(--ra, 1)) calc(100% - 1px), #000 calc(100% - 1px) 100%); }
+  .more-l .find-chips { --la: .38; }
+  .more-r .find-chips { --ra: .38; }
   .finding main section:not(.is-off) { padding-top: 40px; }
 }
 /* /find */
