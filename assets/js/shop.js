@@ -278,7 +278,7 @@ window.TP_SHOP = window.TP_SHOP || {
        portal, tiny bubbles come up along the button's cut edge, drift out into the portal and pop. A few come at
        once as a new button starts through, then a steady few while it keeps going. They stay inside a narrow strip
        over the cut, no taller than the button is at that point, so the rest of the portal is left alone.
-       Still, or with only a gap at the portal, there are none. */
+       Still, with only a gap at the portal, or while the portal is opening or closing, there are none. */
     var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches);
     var side = function (c) { return { dots: [].slice.call(rail.querySelectorAll('.find-fizz.' + c + ' b')), n: 0, t: 0, at: -1 }; };
     var ends = { l: side('l'), r: side('r') };
@@ -309,8 +309,9 @@ window.TP_SHOP = window.TP_SHOP || {
     };
     var sense = function () {
       var box = row.getBoundingClientRect(), max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
-      feed('l', x > 20 ? through(box.left) : null);
-      feed('r', max - x > 20 ? through(box.right) : null);
+      /* only at a portal that is open nearly all the way: none while one is opening or closing */
+      feed('l', x > 60 ? through(box.left) : null);
+      feed('r', max - x > 60 ? through(box.right) : null);
     };
     row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,
