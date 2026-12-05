@@ -274,39 +274,43 @@ window.TP_SHOP = window.TP_SHOP || {
       rail.style.setProperty('--ol', open(x));
       rail.style.setProperty('--or', open(max - x));
     };
-    /* Little bubbles where a button goes into a portal. While the row is moving and a button is part-way through an
-       open portal, bubbles of light rise right at the spot where it goes in: along the cut and just above and below
-       the button there. A few come at once as a new button starts through, then one every so often while it keeps
-       going. They drift a touch further into the portal and pop. Still, or with only a gap at the portal, none. */
+    /* The fizz where a button goes into a portal. While the row is moving and a button is part-way through an open
+       portal, tiny bubbles come up along the button's cut edge, drift out into the portal and pop. A few come at
+       once as a new button starts through, then a steady few while it keeps going. They stay inside a narrow strip
+       over the cut, no taller than the button is at that point, so the rest of the portal is left alone.
+       Still, or with only a gap at the portal, there are none. */
     var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches);
-    var side = function (c) { return { dots: [].slice.call(rail.querySelectorAll('.find-gate.' + c + ' b')), n: 0, t: 0, at: -1 }; };
+    var side = function (c) { return { dots: [].slice.call(rail.querySelectorAll('.find-fizz.' + c + ' b')), n: 0, t: 0, at: -1 }; };
     var ends = { l: side('l'), r: side('r') };
+    /* which button is across the line at x, and how tall half of it is there (its ends are round) */
     var through = function (x) {
-      for (var i = 0; i < chips.length; i++) { var r = chips[i].getBoundingClientRect(); if (r.width && r.left + 2 < x && x < r.right - 2) return i; }
-      return -1;
+      for (var i = 0; i < chips.length; i++) {
+        var r = chips[i].getBoundingClientRect(), d = Math.min(x - r.left, r.right - x), R = r.height / 2;
+        if (r.width && d > 2) return { i: i, half: Math.max(0, (d >= R ? R : Math.sqrt(R * R - (R - d) * (R - d))) - 3) };
+      }
+      return null;
     };
-    /* places are in the portal's own pixels, from its middle: across is out past the cut (the portal is drawn squashed
-       to two fifths of its width, and the left one is a mirror image, so "out" is the same for both), down is down */
-    var bubble = function (e) {
+    /* places are in pixels from the middle of the cut: across is out into the portal, down is down */
+    var bubble = function (e, half) {
       var d = e.dots[e.n++ % e.dots.length];
       if (!d || !d.animate) return;
-      var y = Math.random() * 60 - 30, x = Math.abs(y) > 25 ? Math.random() * 14 - 5 : 3 + Math.random() * 11, s = .5 + Math.random() * .6;
-      var at = function (out, size) { return 'translate(' + (x + out).toFixed(1) + 'px, ' + y.toFixed(1) + 'px) scale(' + size.toFixed(2) + ')'; };
-      d.animate([{ transform: at(0, 0), opacity: 0 }, { transform: at(2, s), opacity: 1, offset: .3 }, { transform: at(6, s), opacity: .9, offset: .78 }, { transform: at(8, s * 1.5), opacity: 0 }],
-        { duration: 620 + Math.round(Math.random() * 280), easing: 'ease-out' });
+      var x = Math.random() * 3.5 - 2.5, y = (Math.random() * 2 - 1) * half, out = 2.5 + Math.random() * 2.5, up = Math.random() * 4 - 2, s = .5 + Math.random() * .6;
+      var at = function (k, size) { return 'translate(' + (x + out * k).toFixed(1) + 'px, ' + (y + up * k).toFixed(1) + 'px) scale(' + size.toFixed(2) + ')'; };
+      d.animate([{ transform: at(0, .2), opacity: 0 }, { transform: at(.3, s), opacity: 1, offset: .3 }, { transform: at(.8, s), opacity: .9, offset: .78 }, { transform: at(1, s * 1.45), opacity: 0 }],
+        { duration: 560 + Math.round(Math.random() * 260), easing: 'ease-out' });
     };
-    var feed = function (c, i) {
-      var e = ends[c], now = Date.now(), fresh = i >= 0 && i !== e.at;
+    var feed = function (c, hit) {
+      var e = ends[c], now = Date.now(), i = hit ? hit.i : -1, fresh = i >= 0 && i !== e.at;
       e.at = i;
-      if (i < 0 || (!fresh && now - e.t < 170)) return;
+      if (!hit || (!fresh && now - e.t < 120)) return;
       e.t = now;
-      bubble(e);
-      if (fresh) { bubble(e); bubble(e); }
+      bubble(e, hit.half);
+      if (fresh) { bubble(e, hit.half); bubble(e, hit.half); }
     };
     var sense = function () {
       var box = row.getBoundingClientRect(), max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
-      feed('l', x > 20 ? through(box.left) : -1);
-      feed('r', max - x > 20 ? through(box.right) : -1);
+      feed('l', x > 20 ? through(box.left) : null);
+      feed('r', max - x > 20 ? through(box.right) : null);
     };
     row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,

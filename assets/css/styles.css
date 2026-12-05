@@ -331,7 +331,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .find-x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .find-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .find-rail { min-width: 0; }
-.find-gate { display: none; }
+.find-gate, .find-fizz { display: none; }
 .gate-defs { position: absolute; width: 0; height: 0; }
 @keyframes gate-turn { to { transform: rotate(360deg); } }
 @keyframes chips-in { from { transform: translateX(100vw); } to { transform: none; } }
@@ -373,10 +373,6 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   /* the two wobbly rims just drift round against each other */
   .find-gate .g-rim { animation: gate-turn 8s linear infinite reverse; }
   .find-gate .g-rim2 { animation: gate-turn 5.5s linear infinite; }
-  /* little bubbles of light: six of them wait unseen in each portal. While a button is going through it, shop.js lets
-     them rise right where the button goes in, along the cut and just above and below it, drift a touch further in and pop. */
-  .find-gate b { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; opacity: 0;
-    background: radial-gradient(circle at 40% 38%, #fff 0, #f1fff9 38%, rgba(201, 255, 241, .8) 68%, rgba(201, 255, 241, 0) 100%); }
   /* how far open each portal is, 0 to 1 (--ol, --or), follows the row as it slides: shop.js sets them from how far
      there is left to slide on that side, so a portal opens and closes with the finger. A short easing on top
      takes the snap out of it, so a quick flick still opens and closes them gently. */
@@ -390,6 +386,16 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 4px; height: 50px; margin-top: -25px; pointer-events: none; mix-blend-mode: multiply; transition: opacity .45s ease; }
   .find-rail::before { opacity: var(--ol, 0); left: 1px; background: radial-gradient(ellipse 4px 25px at 0 50%, rgba(118, 116, 236, .17) 0, rgba(96, 160, 250, .08) 55%, rgba(96, 160, 250, 0) 100%); }
   .find-rail::after { opacity: var(--or, 0); right: 1px; background: radial-gradient(ellipse 4px 25px at 100% 50%, rgba(118, 116, 236, .17) 0, rgba(96, 160, 250, .08) 55%, rgba(96, 160, 250, 0) 100%); }
+  /* the fizz: a narrow strip over the cut itself, the height of a button, from a few pixels onto the button to a few pixels
+     out into the portal. Eight tiny bubbles wait unseen in it. While a button is going in, shop.js lets them come up along
+     its cut edge, drift out into the portal and pop, as if that edge is fizzing away. The portal itself is left alone.
+     The strip never moves; the left one is a mirror image, so "out" means the same thing in both. */
+  .find-fizz { display: block; position: absolute; z-index: 2; top: 50%; width: 16px; height: 50px; margin-top: -25px; pointer-events: none; }
+  .find-fizz.l { left: -10px; transform: scaleX(-1); }
+  .find-fizz.r { right: -10px; }
+  .find-fizz b { position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; opacity: 0;
+    background: radial-gradient(circle at 36% 32%, #fff 0, #fff 22%, rgba(214, 255, 244, .82) 58%, rgba(170, 236, 255, .9) 100%);
+    box-shadow: 0 0 0 .75px rgba(31, 169, 255, .55), 0 0 4px rgba(20, 224, 180, .75); }
   /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in) */
   .find-rail.pre .find-chips { overflow: hidden; }
   .find-rail.pre .find-gate { transition: transform .75s var(--ease), opacity .4s ease; }
