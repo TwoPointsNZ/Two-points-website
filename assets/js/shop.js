@@ -272,6 +272,9 @@ window.TP_SHOP = window.TP_SHOP || {
       var max = row.scrollWidth - row.clientWidth;
       rail.classList.toggle('more-l', row.scrollLeft > 6);
       rail.classList.toggle('more-r', row.scrollLeft < max - 6);
+      /* where each button sits in the row, so the shading at the portals stays put while the buttons slide under it */
+      var w = row.clientWidth, at = chips.map(function (b) { return b.offsetLeft - row.scrollLeft; });
+      chips.forEach(function (b, i) { b.style.setProperty('--x', at[i] + 'px'); b.style.setProperty('--w', w + 'px'); });
     };
     /* the swirls spin all the time, and faster while the row is moving */
     var swirls = [].slice.call(rail.querySelectorAll('.find-gate svg'));
