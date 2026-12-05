@@ -380,9 +380,9 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
      stops a hair short of the cut, so a sliver of the button itself is left there as a fine line that follows its
      rounded ends. It only ever darkens what is under it, so the black selected button stays black. It belongs to the
      portal and never moves, so nothing has to keep up with the sliding row. */
-  .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 6px; height: 50px; margin-top: -25px; pointer-events: none; mix-blend-mode: multiply; transition: opacity .45s ease; }
-  .find-rail::before { opacity: var(--ol, 0); left: 1px; background: radial-gradient(ellipse 6px 25px at 0 50%, rgba(118, 116, 236, .36) 0, rgba(96, 160, 250, .2) 50%, rgba(96, 160, 250, 0) 100%); }
-  .find-rail::after { opacity: var(--or, 0); right: 1px; background: radial-gradient(ellipse 6px 25px at 100% 50%, rgba(118, 116, 236, .36) 0, rgba(96, 160, 250, .2) 50%, rgba(96, 160, 250, 0) 100%); }
+  .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 4px; height: 50px; margin-top: -25px; pointer-events: none; mix-blend-mode: multiply; transition: opacity .45s ease; }
+  .find-rail::before { opacity: var(--ol, 0); left: 1px; background: radial-gradient(ellipse 4px 25px at 0 50%, rgba(118, 116, 236, .17) 0, rgba(96, 160, 250, .08) 55%, rgba(96, 160, 250, 0) 100%); }
+  .find-rail::after { opacity: var(--or, 0); right: 1px; background: radial-gradient(ellipse 4px 25px at 100% 50%, rgba(118, 116, 236, .17) 0, rgba(96, 160, 250, .08) 55%, rgba(96, 160, 250, 0) 100%); }
   /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in) */
   .find-rail.pre .find-chips { overflow: hidden; }
   .find-rail.pre .find-gate { transition: transform .75s var(--ease), opacity .4s ease; }
