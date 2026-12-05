@@ -332,7 +332,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .gate-defs { position: absolute; width: 0; height: 0; }
 @keyframes gate-turn { to { transform: rotate(360deg); } }
 @keyframes chips-in { from { transform: translateX(100vw); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .find-gate { transition: opacity .2s ease !important; } .find-gate svg { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .find-gate svg { animation: none !important; } }
 .find-chips button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
 .find-chips button:hover { border-color: var(--ink-3); color: var(--ink); }
 .find-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -356,27 +356,30 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-chips { position: relative; z-index: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .find-chips::-webkit-scrollbar { display: none; }
   /* a small portal at each end of the row: the buttons slide into it and out of it.
-     One opens only while there is more to see on that side (shop.js sets more-l, more-r, moving). */
+     One is open only while there is more to see on that side. */
   .find-rail { position: relative; }
   .find-gate { display: block; position: absolute; top: 50%; width: 72px; height: 72px; margin-top: -36px; border-radius: 50%; overflow: hidden; pointer-events: none;
     filter: drop-shadow(0 0 3px rgba(31, 169, 255, .8)) drop-shadow(0 0 10px rgba(106, 92, 255, .55));
-    opacity: 0; transform: scale(.1, 0); transition: transform .38s var(--ease), opacity .25s ease; }
+    opacity: calc(var(--o) * 5); transform: scale(calc(var(--sx) * var(--o)), min(1, calc(var(--o) * 3))); }
   /* a round swirl, squashed sideways so it reads as a disc seen from the side */
   .find-gate.l { left: -36px; --sx: -.4; }
   .find-gate.r { right: -36px; --sx: .4; }
   .find-gate svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: gate-turn 2.2s linear infinite; }
   .find-gate svg:first-child { animation-duration: 8s; animation-direction: reverse; }
-  .more-l .find-gate.l, .more-r .find-gate.r { opacity: 1; transform: scale(var(--sx), 1); }
-  .moving.more-l .find-gate.l, .moving.more-r .find-gate.r { transform: scale(calc(var(--sx) * 1.18), 1.07); }
+  /* how far open each portal is, 0 to 1 (--ol, --or), follows the row as it slides: shop.js sets them from how far
+     there is left to slide on that side, so a portal opens and closes at the speed of the finger */
+  .find-gate.l { --o: var(--ol, 0); }
+  .find-gate.r { --o: var(--or, 0); }
   /* the buttons are cut off dead straight down the middle of an open portal, and stay solid. A soft tint in the portal's
      colours lies over the last few pixels before the cut, with a white hairline at the cut, so a button looks drawn in
      as it arrives. The tint belongs to the portal and never moves, so nothing has to keep up with the sliding row. */
-  .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 16px; height: 60px; margin-top: -30px; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
-  .find-rail::before { left: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 14%, #fff 22%, #fff 78%, rgba(255, 255, 255, 0) 86%) left 0 / 1px 100% no-repeat, radial-gradient(ellipse 16px 30px at 0 50%, rgba(126, 122, 240, .44) 0, rgba(96, 170, 250, .26) 36%, rgba(120, 225, 200, .12) 66%, rgba(120, 225, 200, 0) 100%); }
-  .find-rail::after { right: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 14%, #fff 22%, #fff 78%, rgba(255, 255, 255, 0) 86%) right 0 / 1px 100% no-repeat, radial-gradient(ellipse 16px 30px at 100% 50%, rgba(126, 122, 240, .44) 0, rgba(96, 170, 250, .26) 36%, rgba(120, 225, 200, .12) 66%, rgba(120, 225, 200, 0) 100%); }
-  .find-rail.more-l::before, .find-rail.more-r::after { opacity: 1; }
+  .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 16px; height: 60px; margin-top: -30px; pointer-events: none; }
+  .find-rail::before { opacity: var(--ol, 0); left: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 14%, #fff 22%, #fff 78%, rgba(255, 255, 255, 0) 86%) left 0 / 1px 100% no-repeat, radial-gradient(ellipse 16px 30px at 0 50%, rgba(126, 122, 240, .44) 0, rgba(96, 170, 250, .26) 36%, rgba(120, 225, 200, .12) 66%, rgba(120, 225, 200, 0) 100%); }
+  .find-rail::after { opacity: var(--or, 0); right: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 14%, #fff 22%, #fff 78%, rgba(255, 255, 255, 0) 86%) right 0 / 1px 100% no-repeat, radial-gradient(ellipse 16px 30px at 100% 50%, rgba(126, 122, 240, .44) 0, rgba(96, 170, 250, .26) 36%, rgba(120, 225, 200, .12) 66%, rgba(120, 225, 200, 0) 100%); }
   /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in) */
   .find-rail.pre .find-chips { overflow: hidden; }
+  .find-rail.pre .find-gate { transition: transform .4s var(--ease), opacity .25s ease; }
+  .find-rail.pre::after { transition: opacity .3s ease; }
   .find-rail.pre .find-chips button { transform: translateX(100vw); }
   .find-rail.pre.in .find-chips button { animation: chips-in 1.5s cubic-bezier(.2, .62, .2, 1) both; }
   .finding main section:not(.is-off) { padding-top: 40px; }

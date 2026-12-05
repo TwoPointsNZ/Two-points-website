@@ -264,20 +264,17 @@ window.TP_SHOP = window.TP_SHOP || {
   x.addEventListener('click', function () { q.value = ''; apply(); q.focus(); });
   bar.querySelector('.find-clear').addEventListener('click', function () { q.value = ''; pick(''); });
   bar.hidden = false;
-  /* The portals at the ends of the refine row (phones, where the row slides sideways):
-     each is open only while there are more buttons on its side, and both swell a little while the row moves. */
-  var rail = bar.querySelector('.find-rail'), row = bar.querySelector('.find-chips'), still;
+  /* The portals at the ends of the refine row (phones, where the row slides sideways). How far open each one is
+     follows the row: shut with nothing left to slide to on its side, fully open once there is 48px or more. */
+  var rail = bar.querySelector('.find-rail'), row = bar.querySelector('.find-chips');
   if (rail) {
+    var open = function (left) { var t = Math.max(0, Math.min(1, left / 48)); return Math.sin(t * Math.PI / 2).toFixed(3); };
     var gates = function () {
-      var max = row.scrollWidth - row.clientWidth;
-      rail.classList.toggle('more-l', row.scrollLeft > 6);
-      rail.classList.toggle('more-r', row.scrollLeft < max - 6);
+      var max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
+      rail.style.setProperty('--ol', open(x));
+      rail.style.setProperty('--or', open(max - x));
     };
-    row.addEventListener('scroll', function () {
-      gates();
-      rail.classList.add('moving');
-      clearTimeout(still); still = setTimeout(function () { rail.classList.remove('moving'); }, 280);
-    }, { passive: true });
+    row.addEventListener('scroll', gates, { passive: true });
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,
        and the buttons come sliding out of it into their places. */
     var mq = window.matchMedia, waiting = !!(mq && 'IntersectionObserver' in window && mq('(max-width: 699px)').matches && !mq('(prefers-reduced-motion: reduce)').matches);
@@ -290,8 +287,8 @@ window.TP_SHOP = window.TP_SHOP || {
         setTimeout(function () {
           waiting = false; gates();
           setTimeout(function () {
-            rail.classList.add('in', 'moving');
-            setTimeout(function () { rail.classList.remove('pre', 'in', 'moving'); gates(); }, 1600);
+            rail.classList.add('in');
+            setTimeout(function () { rail.classList.remove('pre', 'in'); gates(); }, 1600);
           }, 450);
         }, 350);
       }, { threshold: .9 });
