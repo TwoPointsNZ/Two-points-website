@@ -334,8 +334,10 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .find-gate { display: none; }
 .gate-defs { position: absolute; width: 0; height: 0; }
 @keyframes gate-turn { to { transform: rotate(360deg); } }
+@keyframes gate-swell { from { scale: .92; } to { scale: 1.02; } }
+@keyframes gate-ripple { from { transform: scale(.1); opacity: 0; } 18% { opacity: .9; } 70% { opacity: .35; } to { transform: scale(1); opacity: 0; } }
 @keyframes chips-in { from { transform: translateX(100vw); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .find-gate svg { animation: none !important; } .find-gate, .find-rail::before, .find-rail::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .find-gate svg, .find-gate b { animation: none !important; } .find-gate, .find-rail::before, .find-rail::after { transition: none !important; } }
 .find-chips button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
 .find-chips button:hover { border-color: var(--ink-3); color: var(--ink); }
 .find-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -368,8 +370,14 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   /* a round swirl, squashed sideways so it reads as a disc seen from the side */
   .find-gate.l { left: -36px; --sx: -.4; }
   .find-gate.r { right: -36px; --sx: .4; }
-  .find-gate svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: gate-turn 2.2s linear infinite; }
-  .find-gate svg:first-child { animation-duration: 8s; animation-direction: reverse; }
+  .find-gate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .find-gate .g-swirl { animation: gate-turn 2.2s linear infinite; }
+  /* the ripple: two wobbly rims turn against each other and swell in and out of step, so the edge never holds a shape,
+     and rings of light spread out across the swirl from its middle */
+  .find-gate .g-rim { animation: gate-turn 8s linear infinite reverse, gate-swell 1.5s ease-in-out infinite alternate; }
+  .find-gate .g-rim2 { animation: gate-turn 5.5s linear infinite, gate-swell 1.1s ease-in-out -.6s infinite alternate-reverse; }
+  .find-gate b { position: absolute; inset: 9%; border-radius: 50%; border: 2.5px solid rgba(201, 255, 241, .85); opacity: 0; animation: gate-ripple 2.6s cubic-bezier(.2, .6, .4, 1) infinite; }
+  .find-gate b + b { animation-delay: -1.3s; }
   /* how far open each portal is, 0 to 1 (--ol, --or), follows the row as it slides: shop.js sets them from how far
      there is left to slide on that side, so a portal opens and closes with the finger. A short easing on top
      takes the snap out of it, so a quick flick still opens and closes them gently. */
