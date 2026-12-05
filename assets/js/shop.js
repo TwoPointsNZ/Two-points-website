@@ -274,45 +274,30 @@ window.TP_SHOP = window.TP_SHOP || {
       rail.style.setProperty('--ol', open(x));
       rail.style.setProperty('--or', open(max - x));
     };
-    /* The portal reacts to what goes through it. While the row is moving and a button is part-way through an open
-       portal, that portal is "busy": it lights up and its swirl spins faster (the look is in the stylesheet). Each
-       time a new button starts through, it also gulps: a quick springy bulge. Still, or with only a gap at the
-       portal, it is calm. */
-    var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches), still = 0;
-    var side = function (c) { var g = rail.querySelector('.find-gate.' + c); return { gate: g, swirl: g.querySelector('.g-swirl'), at: -1, on: false, t: 0 }; };
+    /* Little bubbles in the portals. While the row is moving and a button is part-way through an open portal, a
+       bubble of light rises somewhere in that portal's swirl every so often, drifts a little way round and pops.
+       Still, or with only a gap at the portal, there are none. */
+    var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches);
+    var side = function (c) { return { dots: [].slice.call(rail.querySelectorAll('.find-gate.' + c + ' b')), n: 0, t: 0 }; };
     var ends = { l: side('l'), r: side('r') };
-    var at = function (x) {
-      for (var i = 0; i < chips.length; i++) { var r = chips[i].getBoundingClientRect(); if (r.width && r.left + 2 < x && x < r.right - 2) return i; }
-      return -1;
+    var through = function (x) {
+      return chips.some(function (b) { var r = b.getBoundingClientRect(); return r.width && r.left + 2 < x && x < r.right - 2; });
     };
-    var gulp = function (e) {
-      var now = Date.now();
-      if (!e.gate.animate || now - e.t < 170) return;
-      e.t = now;
-      e.gate.animate([{ scale: '1 1' }, { scale: '1.42 1.13', offset: .3 }, { scale: '.9 .98', offset: .68 }, { scale: '1 1' }], { duration: 540, easing: 'ease-out' });
+    var bubble = function (c) {
+      var e = ends[c], now = Date.now(), d = e.dots[e.n % e.dots.length];
+      if (!d || !d.animate || now - e.t < 150) return;
+      e.t = now; e.n++;
+      var a = Math.round(Math.random() * 230 - 115), r = Math.round(9 + Math.random() * 21), s = .55 + Math.random() * .75;
+      var at = function (turn, size) { return 'rotate(' + (a + turn) + 'deg) translateX(' + r + 'px) scale(' + size.toFixed(2) + ')'; };
+      d.animate([{ transform: at(0, 0), opacity: 0 }, { transform: at(12, s), opacity: 1, offset: .3 }, { transform: at(32, s), opacity: .9, offset: .78 }, { transform: at(40, s * 1.5), opacity: 0 }],
+        { duration: 720 + Math.round(Math.random() * 320), easing: 'ease-out' });
     };
-    var set = function (c, i) {
-      var e = ends[c], on = i >= 0;
-      if (on && i !== e.at) gulp(e);
-      e.at = i;
-      if (on === e.on) return;
-      e.on = on;
-      e.gate.classList.toggle('busy', on);
-      var spin = e.swirl && e.swirl.getAnimations ? e.swirl.getAnimations()[0] : null;
-      if (spin && spin.updatePlaybackRate) spin.updatePlaybackRate(on ? 3 : 1);
-    };
-    var sense = function (moving) {
+    var sense = function () {
       var box = row.getBoundingClientRect(), max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
-      set('l', moving && x > 20 ? at(box.left) : -1);
-      set('r', moving && max - x > 20 ? at(box.right) : -1);
+      if (x > 20 && through(box.left)) bubble('l');
+      if (max - x > 20 && through(box.right)) bubble('r');
     };
-    row.addEventListener('scroll', function () {
-      gates();
-      if (calm) return;
-      sense(true);
-      clearTimeout(still);
-      still = setTimeout(function () { sense(false); }, 150);
-    }, { passive: true });
+    row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,
        and the buttons come sliding out of it into their places. */
     var waiting = !!(mq && 'IntersectionObserver' in window && mq('(max-width: 699px)').matches && !calm);
@@ -326,7 +311,7 @@ window.TP_SHOP = window.TP_SHOP || {
           waiting = false; gates();
           setTimeout(function () {
             rail.classList.add('in');
-            var t0 = Date.now(), watch = function () { if (Date.now() - t0 < 1350) { sense(true); requestAnimationFrame(watch); } else sense(false); };
+            var t0 = Date.now(), watch = function () { if (Date.now() - t0 < 1350) { sense(); requestAnimationFrame(watch); } };
             requestAnimationFrame(watch);
             setTimeout(function () { rail.classList.remove('pre', 'in'); gates(); }, 1600);
           }, 700);
