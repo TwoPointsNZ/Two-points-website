@@ -329,11 +329,11 @@
     /* where he is and which frame, at time t: [frame, x, y, mirror] */
     var pose = function (t, u) {
       var p, k, s, v;
-      if (t < 2.51) {                               /* walking along the top of the banner, then turning to face the mountain */
+      if (t < 2.51) {                               /* walking along the top of the banner, then spinning round to face the mountain (going home he already faces that way: no spin) */
         p = Math.min(1, t / 2.25); p = p < .75 ? p * 1.143 : 1 - 2.286 * (1 - p) * (1 - p);   /* steady, then slowing to a stop */
         s = 218 * p; k = (t - 2.25) / .26;
-        if (k > .5) return [8, 663, 337.3, 2 * k - 1];
-        return [Math.floor((on ? s : 218 - s) / STRIDE * 8 + (on ? 0 : 6)) % 8, 445 + s, 306 + s * .1435, (on ? 1 : -1) * (k > 0 ? Math.max(.03, 1 - 2 * k) : 1)];
+        if (k > .5) return [8, 663, 337.3, on ? 2 * k - 1 : 1];
+        return [Math.floor((on ? s : 218 - s) / STRIDE * 8 + (on ? 0 : 6)) % 8, 445 + s, 306 + s * .1435, on ? (k > 0 ? Math.max(.03, 1 - 2 * k) : 1) : -1];
       }
       if (t < 3.15) return [8, 663, 337.3, 1];     /* standing, checking his devices */
       if (t < 4.2) return [9, 663, 337.3, 1];      /* crouching on the edge, dropping his lines */
