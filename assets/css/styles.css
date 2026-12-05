@@ -357,24 +357,23 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   /* a small portal at each end of the row: the buttons slide into it and out of it.
      One opens only while there is more to see on that side (shop.js sets more-l, more-r, moving). */
   .find-rail { position: relative; }
-  .find-gate { display: block; position: absolute; top: 50%; width: 72px; height: 72px; margin-top: -36px; border-radius: 50%; overflow: hidden; pointer-events: none;
-    filter: drop-shadow(0 0 3px rgba(31, 169, 255, .8)) drop-shadow(0 0 10px rgba(106, 92, 255, .55));
+  .find-gate { display: block; position: absolute; top: 50%; width: 88px; height: 88px; margin-top: -44px; border-radius: 50%; overflow: hidden; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(106, 92, 255, .7) 74%, rgba(31, 169, 255, .42) 86%, rgba(106, 92, 255, 0) 100%);
     opacity: 0; transform: scale(.1, 0); transition: transform .38s var(--ease), opacity .25s ease; }
-  /* a round swirl, squashed sideways so it reads as a disc seen from the side */
-  .find-gate.l { left: -36px; --sx: -.4; }
-  .find-gate.r { right: -36px; --sx: .4; }
-  .find-gate svg { position: absolute; inset: 0; width: 100%; height: 100%; animation: gate-turn 2.2s linear infinite; }
+  /* a round swirl with a soft glow around it, squashed sideways so it reads as a disc seen from the side */
+  .find-gate.l { left: -44px; --sx: -.4; }
+  .find-gate.r { right: -44px; --sx: .4; }
+  .find-gate svg { position: absolute; inset: 8px; width: 72px; height: 72px; animation: gate-turn 2.2s linear infinite; }
   .find-gate svg:first-child { animation-duration: 8s; animation-direction: reverse; }
   .more-l .find-gate.l, .more-r .find-gate.r { opacity: 1; transform: scale(var(--sx), 1); }
-  .moving.more-l .find-gate.l, .moving.more-r .find-gate.r { transform: scale(calc(var(--sx) * 1.18), 1.07); }
-  /* the buttons are cut off dead straight down the middle of an open portal. They stay solid; the last few pixels before
-     the cut are shaded in the portal's colours, with a bright hairline at the cut like a bevelled edge. The shading is
-     pinned to the ends of the row, not to a button: shop.js tells each button where it sits (--x) and how wide the row is (--w). */
-  .find-chips button { position: relative; }
-  .find-chips button::before, .find-chips button::after { content: ""; position: absolute; inset: -1.5px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease;
-    background: linear-gradient(90deg, rgba(255, 255, 255, .95) 0 1px, rgba(86, 71, 238, .62) 1px, rgba(31, 169, 255, .34) 7px, rgba(20, 224, 180, .14) 13px, rgba(20, 224, 180, 0) 20px) calc(-1 * var(--x, 0px)) 0 / var(--w, 100vw) 100% no-repeat; }
-  .find-chips button::after { background-image: linear-gradient(270deg, rgba(255, 255, 255, .95) 0 1px, rgba(86, 71, 238, .62) 1px, rgba(31, 169, 255, .34) 7px, rgba(20, 224, 180, .14) 13px, rgba(20, 224, 180, 0) 20px); }
-  .more-l .find-chips button::before, .more-r .find-chips button::after { opacity: 1; }
+  .moving.more-l .find-gate.l, .moving.more-r .find-gate.r { transform: scale(calc(var(--sx) * 1.1), 1.05); }
+  /* the buttons are cut off dead straight down the middle of an open portal, and stay solid. A soft shade in the portal's
+     colours lies over the near half of each open portal, with a bright hairline at the cut, so a button looks drawn in as
+     it arrives. It is part of the portal and never moves, so nothing has to keep up with the sliding row. */
+  .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 20px; height: 68px; margin-top: -34px; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+  .find-rail::before { left: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, .95) 26%, rgba(255, 255, 255, .95) 74%, rgba(255, 255, 255, 0) 88%) left 0 / 1px 100% no-repeat, radial-gradient(ellipse 19px 34px at 0 50%, rgba(86, 71, 238, .6) 0, rgba(31, 169, 255, .34) 38%, rgba(20, 224, 180, .14) 68%, rgba(20, 224, 180, 0) 100%); }
+  .find-rail::after { right: 0; background: linear-gradient(180deg, rgba(255, 255, 255, 0) 12%, rgba(255, 255, 255, .95) 26%, rgba(255, 255, 255, .95) 74%, rgba(255, 255, 255, 0) 88%) right 0 / 1px 100% no-repeat, radial-gradient(ellipse 19px 34px at 100% 50%, rgba(86, 71, 238, .6) 0, rgba(31, 169, 255, .34) 38%, rgba(20, 224, 180, .14) 68%, rgba(20, 224, 180, 0) 100%); }
+  .find-rail.more-l::before, .find-rail.more-r::after { opacity: 1; }
   .finding main section:not(.is-off) { padding-top: 40px; }
 }
 /* /find */

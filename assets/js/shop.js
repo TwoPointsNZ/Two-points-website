@@ -272,17 +272,11 @@ window.TP_SHOP = window.TP_SHOP || {
       var max = row.scrollWidth - row.clientWidth;
       rail.classList.toggle('more-l', row.scrollLeft > 6);
       rail.classList.toggle('more-r', row.scrollLeft < max - 6);
-      /* where each button sits in the row, so the shading at the portals stays put while the buttons slide under it */
-      var w = row.clientWidth, at = chips.map(function (b) { return b.offsetLeft - row.scrollLeft; });
-      chips.forEach(function (b, i) { b.style.setProperty('--x', at[i] + 'px'); b.style.setProperty('--w', w + 'px'); });
     };
-    /* the swirls spin all the time, and faster while the row is moving */
-    var swirls = [].slice.call(rail.querySelectorAll('.find-gate svg'));
-    var spin = function (rate) { swirls.forEach(function (s) { if (s.getAnimations) s.getAnimations().forEach(function (a) { a.playbackRate = rate; }); }); };
     row.addEventListener('scroll', function () {
       gates();
-      if (!rail.classList.contains('moving')) { rail.classList.add('moving'); spin(2.6); }
-      clearTimeout(still); still = setTimeout(function () { rail.classList.remove('moving'); spin(1); }, 160);
+      rail.classList.add('moving');
+      clearTimeout(still); still = setTimeout(function () { rail.classList.remove('moving'); }, 280);
     }, { passive: true });
     window.addEventListener('resize', gates);
     gates();
