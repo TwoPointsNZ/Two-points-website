@@ -163,7 +163,7 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
 .hero { position: relative; }
 #main { overflow-x: clip; }  /* the badge glow may reach the window edge; never scroll sideways for it */
 .hero-badge { position: absolute; top: 30px; right: calc(max(20px, env(safe-area-inset-right, 0px)) + clamp(190px, 19vw, 280px) * .047 - clamp(0px, (100vw - 100%) / 2 - 32px, 90px)); width: clamp(190px, 19vw, 280px); isolation: isolate; }
-.hero-badge img { display: block; width: 100%; height: auto; transform: rotate(8deg); filter: drop-shadow(0 12px 18px rgba(20, 23, 15, .16)); }
+.hero-badge img { display: block; width: 100%; height: auto; transform: rotate(8deg); }
 /* Badge tap: the badge bulges and springs back, a rainbow backlight in its own shape glows out from behind it
    (the span blurs; its ::before is cut to the badge shape, so the blur reads as light), then a little abseiler
    (a drawn character with his drill on a green NLG tool tether) walks out from behind the mountain, checks his gear,
@@ -180,8 +180,11 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
   -webkit-mask: url("../img/badge.webp?v=2") center / 84% no-repeat; mask: url("../img/badge.webp?v=2") center / 84% no-repeat;
   animation: badge-glow 3.5s ease-in-out infinite alternate paused; }
 .hero-badge { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; display: block; -webkit-tap-highlight-color: transparent; }
-.hero-badge img { transition: transform .45s var(--ease), filter .45s ease; }
-@media (hover: hover) { .hero-badge:hover img { transform: rotate(8deg) scale(1.03); filter: drop-shadow(0 14px 22px rgba(20, 23, 15, .1)); } }
+/* the badge's soft shadow is a picture of its own, set behind it. (A CSS drop-shadow on the badge was being cut off into
+   a faint grey box around it while the page loaded on iPhones.) */
+.hero-badge::before { content: ""; position: absolute; z-index: -1; inset: -23.66% -17.78%; pointer-events: none; background: url(../img/badge-shadow.webp?v=1) center / 100% 100% no-repeat; transform: rotate(8deg); transition: transform .45s var(--ease), opacity .45s ease; }
+.hero-badge img { transition: transform .45s var(--ease); }
+@media (hover: hover) { .hero-badge:hover img { transform: rotate(8deg) scale(1.03); } .hero-badge:hover::before { transform: rotate(8deg) scale(1.06) translateY(1%); opacity: .7; } }
 .hero-badge:focus-visible { outline: none; }
 .hero-badge.on .hero-glow, .hero-badge:focus-visible .hero-glow { opacity: .95; transform: rotate(8deg) scale(1.06); }
 .hero-badge.on .hero-glow { transition-delay: .42s; }
