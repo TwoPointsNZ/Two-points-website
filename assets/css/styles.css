@@ -367,10 +367,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-gate svg:first-child { animation-duration: 8s; animation-direction: reverse; }
   .more-l .find-gate.l, .more-r .find-gate.r { opacity: 1; transform: scale(var(--sx), 1); }
   .moving.more-l .find-gate.l, .moving.more-r .find-gate.r { transform: scale(calc(var(--sx) * 1.18), 1.07); }
-  /* the buttons fade into an open portal over their last few pixels */
-  .find-chips { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--gl, 0px), #000 calc(100% - var(--gr, 0px)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--gl, 0px), #000 calc(100% - var(--gr, 0px)), transparent 100%); }
-  .more-l .find-chips { --gl: 8px; }
-  .more-r .find-chips { --gr: 8px; }
+  /* the buttons are cut off dead straight down the middle of an open portal: gone the moment they touch it */
   .finding main section:not(.is-off) { padding-top: 40px; }
 }
 /* /find */
