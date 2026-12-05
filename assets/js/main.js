@@ -306,19 +306,20 @@
   var year = $('#year');
   if (year) year.textContent = new Date().getFullYear();
 
-  /* Hero badge: a tap makes it bulge and glow, then the abseiler walks out, checks his gear, crouches, lowers himself
-     down behind the banner on his two lines, comes out underneath and gets the drill out. Another tap sends him back
+  /* Hero badge: a tap makes it bulge and glow, then the abseiler walks out, checks his gear, crouches, drops his two
+     lines, lowers himself down them behind the banner, comes out underneath and gets the drill out. Another tap sends him back
      up and home; the glow fades and the badge bulges. A tap part-way just turns him round.
      He is one sprite sheet (8 walk frames, standing, crouching, 3 hanging poses) shown through a small window;
      this moves the window and him along a timeline, frame by frame, so he can ease, bounce, swing and run in reverse.
-     Walking he is drawn in front of the badge; on the lines he is drawn behind it, with the lines. */
+     Walking he is drawn in front of the badge; on the lines he is drawn behind it, with the lines.
+     The lines stay where they hang: he slides down them, and on the way home he pulls them back up. */
   var hb = $('.hero-badge'), fig = hb && $('.bm-fig', hb);
   if (fig) (function () {
     var hang = $('.bm-hang', hb), rope = $('.bm-rope', hb), buzz = $('.bm-buzz', hb), cells = [$('.bm-cell', fig), $('.bm-cell', hang)];
     /* the sheet: for each frame [x, y, width, height] of its cell, then where his anchor sits in it
        (between his boots on the ground for frames 0-9, his harness ring for the hanging frames 10-12). All in badge units (the badge is 720 wide). */
     var F = [[0.8, 0.8, 75.2, 124.8, 36.4, 124.2], [76, 0.8, 62.4, 123.2, 28.3, 122.2], [138.4, 0.8, 61.6, 124.8, 28.1, 124.2], [200, 0.8, 63.2, 126.4, 29.3, 125.6], [263.2, 0.8, 73.6, 124.8, 35.3, 123.8], [336.8, 0.8, 63.2, 122.4, 28.9, 121.7], [400, 0.8, 65.6, 124.8, 32, 124], [465.6, 0.8, 65.6, 127.2, 31.9, 126.3], [0.8, 128, 60, 132.8, 23.8, 131.8], [60.8, 128, 68.8, 116, 27.1, 115.1], [129.6, 128, 100.8, 168.8, 50.9, 74.2], [230.4, 128, 100.8, 168.8, 50.7, 74.2], [331.2, 128, 112.8, 169.6, 62.9, 75]];
-    var LEAD = .9, END = 6.9, STRIDE = 77.5;      /* seconds before he appears; seconds to the bottom; ground covered by one walk cycle */
+    var LEAD = .9, END = 7.6, STRIDE = 77.5;      /* seconds before he appears; seconds to the bottom; ground covered by one walk cycle */
     var t = -LEAD, on = false, last = 0, raf = 0, idle = 0, ph = 0, amp = 0, cur = -1, cut = 0, seen = true;
     var ease = function (p) { p = clamp(p); return p * p * (3 - 2 * p); };
     var set = function (el, k, v) { if (el.getAttribute(k) !== v) el.setAttribute(k, v); };
@@ -335,10 +336,10 @@
         return [Math.floor((on ? s : 218 - s) / STRIDE * 8 + (on ? 0 : 6)) % 8, 445 + s, 306 + s * .1435, (on ? 1 : -1) * (k > 0 ? Math.max(.03, 1 - 2 * k) : 1)];
       }
       if (t < 3.15) return [8, 663, 337.3, 1];     /* standing, checking his devices */
-      if (t < 3.5) return [9, 663, 337.3, 1];      /* crouching on the edge */
+      if (t < 4.2) return [9, 663, 337.3, 1];      /* crouching on the edge, dropping his lines */
       /* one smooth run: he sits back into the harness, sinks behind the banner and comes out below it */
-      if (t < 6.4) return [10, 645 + 5 * ease((t - 3.5) / .5), 294 + 446 * ease((t - 3.5) / 2.9), 1];
-      k = Math.min(1, (t - 6.4) / .5);              /* the lines take up: a small bounce */
+      if (t < 7.1) return [10, 645 + 5 * ease((t - 4.2) / .5), 294 + 446 * ease((t - 4.2) / 2.9), 1];
+      k = Math.min(1, (t - 7.1) / .5);              /* the lines take up: a small bounce */
       s = 740 + 6 * Math.exp(-5 * k) * Math.sin(12.57 * k) + (u ? .8 * Math.sin(u * 2.2) : 0);
       if (u < .3) return [10, 650, s, 1];
       v = (u - .3) % 3.6;                            /* at work: drill up, a look, lean in and drill, back */
@@ -347,7 +348,7 @@
 
     var draw = function (now, dt) {
       if (t < 0) { set(fig, 'visibility', 'hidden'); set(hang, 'visibility', 'hidden'); set(rope, 'visibility', 'hidden'); return; }
-      var p = pose(t, idle), f = p[0], x = p[1], y = p[2], sx = p[3], sy = 1, c = F[f], back = f > 9, cell = cells[+back], free = back && y > 520, k, r;
+      var p = pose(t, idle), f = p[0], x = p[1], y = p[2], sx = p[3], sy = 1, c = F[f], back = f > 9, cell = cells[+back], free = back && y > 520, k, r, q, a;
       if (f !== cur) {                              /* new frame: move the window over the sheet */
         if (f > 7 && cur > 7) cut = now;
         set(cell, 'x', String(-c[4])); set(cell, 'y', String(-c[5])); set(cell, 'width', String(c[2])); set(cell, 'height', String(c[3]));
@@ -356,13 +357,19 @@
       }
       k = Math.max(0, 1 - (now - cut) / .16); sx *= 1 + .07 * k; sy -= .07 * k;       /* a little squash on each change of pose */
       if (f === 8 && t > 2.51) sy *= 1 + .02 * Math.sin((t - 2.51) * 19.6);           /* looking down at his gear */
+      if (f === 9 && t > 3.2 && t < 3.6) sy *= 1 - .06 * Math.sin((t - 3.2) * 7.85);      /* a dip as he lets the lines go */
       if (p[4]) x += Math.floor(now * 34) % 2 ? .5 : -.5;                             /* the drill running */
       set(buzz, 'visibility', p[4] && Math.floor(now * 14) % 2 ? 'visible' : 'hidden');
       /* hanging free he swings on his lines: wider on the way down, settling at work */
       amp += ((free ? (idle ? 1.3 : 3.2) : 0) - amp) * Math.min(1, dt * (free ? 3 : 9)); ph += dt * 3.1;
-      r = 'rotate(' + (amp * Math.sin(ph)).toFixed(2) + ' 643 480) translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')';
-      set(back ? hang : fig, 'transform', r + ' scale(' + sx.toFixed(3) + ' ' + sy.toFixed(3) + ')'); set(rope, 'transform', r);
-      set(fig, 'visibility', back ? 'hidden' : 'visible'); set(hang, 'visibility', back ? 'visible' : 'hidden'); set(rope, 'visibility', back ? 'visible' : 'hidden');
+      a = amp * Math.sin(ph); r = ' 643 480) translate(';
+      set(back ? hang : fig, 'transform', 'rotate(' + a.toFixed(2) + r + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + sx.toFixed(3) + ' ' + sy.toFixed(3) + ')');
+      set(fig, 'visibility', back ? 'hidden' : 'visible'); set(hang, 'visibility', back ? 'visible' : 'hidden');
+      /* the lines: they fall out from behind the banner (faster as they go), jerk and wobble as they come tight, then hang */
+      q = t - 3.9;
+      if (q < 0) { y = 400 + 485 * Math.pow(Math.max(0, t - 3.2) / .7, 2); }
+      else { y = 885 - 9 * Math.exp(-6 * q) * Math.sin(18 * q); a += 1.6 * Math.exp(-3.5 * q) * Math.sin(11 * q); }
+      set(rope, 'transform', 'rotate(' + a.toFixed(2) + r + '0 ' + y.toFixed(1) + ')'); set(rope, 'visibility', t > 3.2 ? 'visible' : 'hidden');
     };
 
     var tick = function (ms) {
