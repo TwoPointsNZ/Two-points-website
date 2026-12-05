@@ -268,18 +268,36 @@ window.TP_SHOP = window.TP_SHOP || {
      follows the row: shut with nothing left to slide to on its side, fully open once there is 90px or more. */
   var rail = bar.querySelector('.find-rail'), row = bar.querySelector('.find-chips');
   if (rail) {
-    var open = function (left) { var t = Math.max(0, Math.min(1, left / 90)); return Math.sin(t * Math.PI / 2).toFixed(3); };
-    var gates = function () {
+    var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches);
+    var open = function (left) { var t = Math.max(0, Math.min(1, left / 90)); return Math.sin(t * Math.PI / 2); };
+    /* What is drawn (now) glides after what the row asks for (goal), a frame at a time, closing a fixed share of the
+       gap each frame. That takes the snap out of a quick flick, and the portal's size is set once per frame however
+       unevenly the phone reports the slide. (A stylesheet transition restarted on every report did the same job
+       before, but on iPhones it juddered.) */
+    var now = { l: 0, r: 0 }, goal = { l: 0, r: 0 }, tick = 0, then = 0;
+    var draw = function () { rail.style.setProperty('--ol', now.l.toFixed(3)); rail.style.setProperty('--or', now.r.toFixed(3)); };
+    var glide = function (t) {
+      var k = 1 - Math.exp(-Math.max(1, Math.min(64, t - then)) / 115), going = false;
+      then = t;
+      ['l', 'r'].forEach(function (c) {
+        var d = goal[c] - now[c];
+        if (Math.abs(d) < .004) now[c] = goal[c]; else { now[c] += d * k; going = true; }
+      });
+      draw();
+      tick = going ? requestAnimationFrame(glide) : 0;
+    };
+    /* snap: set them straight to where they belong (first showing, a turned phone, the arrival, reduced motion) */
+    var gates = function (snap) {
       var max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
-      rail.style.setProperty('--ol', open(x));
-      rail.style.setProperty('--or', open(max - x));
+      goal.l = open(x); goal.r = open(max - x);
+      if (snap || calm || !window.requestAnimationFrame || !window.performance) { now.l = goal.l; now.r = goal.r; draw(); return; }
+      if (!tick) { then = performance.now(); tick = requestAnimationFrame(glide); }
     };
     /* The fizz where a button goes into a portal. While the row is moving and a button is part-way through an open
        portal, tiny bubbles come up along the button's cut edge, drift out into the portal and pop. A few come at
        once as a new button starts through, then a steady few while it keeps going. They stay inside a narrow strip
        over the cut, no taller than the button is at that point, so the rest of the portal is left alone.
        Still, with only a gap at the portal, or while the portal is opening or closing, there are none. */
-    var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches);
     var side = function (c) { return { dots: [].slice.call(rail.querySelectorAll('.find-fizz.' + c + ' b')), n: 0, t: 0, at: -1 }; };
     var ends = { l: side('l'), r: side('r') };
     /* which button is across the line at x, and how tall half of it is there (its ends are round) */
@@ -317,24 +335,24 @@ window.TP_SHOP = window.TP_SHOP || {
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,
        and the buttons come sliding out of it into their places. */
     var waiting = !!(mq && 'IntersectionObserver' in window && mq('(max-width: 699px)').matches && !calm);
-    window.addEventListener('resize', function () { if (!waiting) gates(); });
+    window.addEventListener('resize', function () { if (!waiting) gates(true); });
     if (waiting) {
       rail.classList.add('pre');
       var seen = new IntersectionObserver(function (es) {
         if (!es[0].isIntersecting) return;
         seen.disconnect();
         setTimeout(function () {
-          waiting = false; gates();
+          waiting = false; gates(true);
           setTimeout(function () {
             rail.classList.add('in');
             var t0 = Date.now(), watch = function () { if (Date.now() - t0 < 1350) { sense(); requestAnimationFrame(watch); } };
             requestAnimationFrame(watch);
-            setTimeout(function () { rail.classList.remove('pre', 'in'); gates(); }, 1600);
+            setTimeout(function () { rail.classList.remove('pre', 'in'); gates(true); }, 1600);
           }, 700);
         }, 350);
       }, { threshold: .9 });
       seen.observe(rail);
-    } else gates();
+    } else gates(true);
   }
 })();
 /* /find */
