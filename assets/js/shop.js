@@ -325,11 +325,43 @@ window.TP_SHOP = window.TP_SHOP || {
       bubble(e, hit.half);
       if (fresh) { bubble(e, hit.half); bubble(e, hit.half); }
     };
+    /* The dent. While the row is moving and a button is part-way into a portal, the middle of the portal is pulled in:
+       further while more of the button's height is in it, so it deepens as a rounded end goes in and eases off as one
+       comes out. It sinks in quickly and springs back more slowly, a frame at a time, and goes flat once the row stops. */
+    var dented = function (c) {
+      var g = rail.querySelector('.find-gate.' + c);
+      return { bend: g.querySelector('.g-bend'), map: document.querySelector('#gate-pinch-' + c + ' feDisplacementMap'), shade: g.querySelector('.g-hollow'), id: 'url(#gate-pinch-' + c + ')', now: 0, goal: 0, on: false };
+    };
+    var dents = { l: dented('l'), r: dented('r') }, dtick = 0, dthen = 0, still = 0;
+    /* fetch the bend's map now, so the first bend of a visit is not left waiting for it */
+    if (!calm && dents.r.map) new Image().src = 'assets/img/gate-pinch.png?v=1';
+    var BEND = 22; /* the pinch at full depth, in the drawing's units (the portal is 100 across) */
+    var press = function (t) {
+      var dt = Math.max(1, Math.min(64, t - dthen)), going = false;
+      dthen = t;
+      ['l', 'r'].forEach(function (c) {
+        var e = dents[c], d = e.goal - e.now;
+        if (Math.abs(d) < .004) e.now = e.goal; else { e.now += d * (1 - Math.exp(-dt / (d > 0 ? 70 : 190))); going = true; }
+        var on = e.now > .004;
+        if (!e.bend || !e.map) return;
+        if (on !== e.on) { e.on = on; if (on) e.bend.setAttribute('filter', e.id); else e.bend.removeAttribute('filter'); }
+        e.map.setAttribute('scale', on ? (BEND * e.now).toFixed(2) : '0');
+        if (e.shade) e.shade.setAttribute('opacity', on ? (e.now * .7).toFixed(3) : '0');
+      });
+      dtick = going ? requestAnimationFrame(press) : 0;
+    };
+    var push = function (c, hit) {
+      dents[c].goal = hit ? Math.min(1, hit.half / 15) : 0;
+      if (!dtick && window.requestAnimationFrame && window.performance) { dthen = performance.now(); dtick = requestAnimationFrame(press); }
+    };
     var sense = function () {
       var box = row.getBoundingClientRect(), max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
       /* only at a portal that is open nearly all the way: none while one is opening or closing */
-      feed('l', x > 60 ? through(box.left) : null);
-      feed('r', max - x > 60 ? through(box.right) : null);
+      var hl = x > 60 ? through(box.left) : null, hr = max - x > 60 ? through(box.right) : null;
+      feed('l', hl); feed('r', hr);
+      push('l', hl); push('r', hr);
+      clearTimeout(still);
+      still = setTimeout(function () { push('l', null); push('r', null); }, 160);
     };
     row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,
