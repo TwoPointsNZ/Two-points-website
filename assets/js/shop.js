@@ -293,13 +293,6 @@ window.TP_SHOP = window.TP_SHOP || {
       if (snap || calm || !window.requestAnimationFrame || !window.performance) { now.l = goal.l; now.r = goal.r; draw(); return; }
       if (!tick) { then = performance.now(); tick = requestAnimationFrame(glide); }
     };
-    /* The fizz where a button goes into a portal. While the row is moving and a button is part-way through an open
-       portal, tiny bubbles come up along the button's cut edge, drift out into the portal and pop. A few come at
-       once as a new button starts through, then a steady few while it keeps going. They stay inside a narrow strip
-       over the cut, no taller than the button is at that point, so the rest of the portal is left alone.
-       Still, with only a gap at the portal, or while the portal is opening or closing, there are none. */
-    var side = function (c) { return { dots: [].slice.call(rail.querySelectorAll('.find-fizz.' + c + ' b')), n: 0, t: 0, at: -1 }; };
-    var ends = { l: side('l'), r: side('r') };
     /* which button is across the line at x, and how tall half of it is there (its ends are round) */
     var through = function (x) {
       for (var i = 0; i < chips.length; i++) {
@@ -307,23 +300,6 @@ window.TP_SHOP = window.TP_SHOP || {
         if (r.width && d > 2) return { i: i, half: Math.max(0, (d >= R ? R : Math.sqrt(R * R - (R - d) * (R - d))) - 3) };
       }
       return null;
-    };
-    /* places are in pixels from the middle of the cut: across is out into the portal, down is down */
-    var bubble = function (e, half) {
-      var d = e.dots[e.n++ % e.dots.length];
-      if (!d || !d.animate) return;
-      var x = Math.random() * 3.5 - 2.5, y = (Math.random() * 2 - 1) * half, out = 2.5 + Math.random() * 2.5, up = Math.random() * 4 - 2, s = .5 + Math.random() * .6;
-      var at = function (k, size) { return 'translate(' + (x + out * k).toFixed(1) + 'px, ' + (y + up * k).toFixed(1) + 'px) scale(' + size.toFixed(2) + ')'; };
-      d.animate([{ transform: at(0, .2), opacity: 0 }, { transform: at(.3, s), opacity: 1, offset: .3 }, { transform: at(.8, s), opacity: .9, offset: .78 }, { transform: at(1, s * 1.45), opacity: 0 }],
-        { duration: 560 + Math.round(Math.random() * 260), easing: 'ease-out' });
-    };
-    var feed = function (c, hit) {
-      var e = ends[c], now = Date.now(), i = hit ? hit.i : -1, fresh = i >= 0 && i !== e.at;
-      e.at = i;
-      if (!hit || (!fresh && now - e.t < 120)) return;
-      e.t = now;
-      bubble(e, hit.half);
-      if (fresh) { bubble(e, hit.half); bubble(e, hit.half); }
     };
     /* The dent. While the row is moving and a button is part-way into a portal, the middle of the portal is pulled in:
        further while more of the button's height is in it, so it deepens as a rounded end goes in and eases off as one
@@ -358,7 +334,6 @@ window.TP_SHOP = window.TP_SHOP || {
       var box = row.getBoundingClientRect(), max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
       /* only at a portal that is open nearly all the way: none while one is opening or closing */
       var hl = x > 60 ? through(box.left) : null, hr = max - x > 60 ? through(box.right) : null;
-      feed('l', hl); feed('r', hr);
       push('l', hl); push('r', hr);
       clearTimeout(still);
       still = setTimeout(function () { push('l', null); push('r', null); }, 160);

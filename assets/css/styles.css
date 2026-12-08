@@ -331,11 +331,11 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .find-x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 .find-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .find-rail { min-width: 0; }
-.find-gate, .find-fizz { display: none; }
+.find-gate { display: none; }
 .gate-defs { position: absolute; width: 0; height: 0; }
 @keyframes gate-turn { to { transform: rotate(360deg); } }
 @keyframes chips-in { from { margin-left: 100vw; } to { margin-left: 0; } }
-@media (prefers-reduced-motion: reduce) { .find-gate svg { animation: none !important; } .find-gate, .find-fizz, .find-rail::before, .find-rail::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .find-gate svg { animation: none !important; } .find-gate, .find-rail::before, .find-rail::after { transition: none !important; } }
 .find-chips button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
 .find-chips button:hover { border-color: var(--ink-3); color: var(--ink); }
 .find-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -388,19 +388,6 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 4px; height: 50px; margin-top: -25px; pointer-events: none; mix-blend-mode: multiply; }
   .find-rail::before { opacity: var(--ol, 0); left: 1px; background: radial-gradient(ellipse 4px 25px at 0 50%, rgba(118, 116, 236, .17) 0, rgba(96, 160, 250, .08) 55%, rgba(96, 160, 250, 0) 100%); }
   .find-rail::after { opacity: var(--or, 0); right: 1px; background: radial-gradient(ellipse 4px 25px at 100% 50%, rgba(118, 116, 236, .17) 0, rgba(96, 160, 250, .08) 55%, rgba(96, 160, 250, 0) 100%); }
-  /* the fizz: a narrow strip over the cut itself, the height of a button, from a few pixels onto the button to a few pixels
-     out into the portal. Eight tiny bubbles wait unseen in it. While a button is going in, shop.js lets them come up along
-     its cut edge, drift out into the portal and pop, as if that edge is fizzing away. The portal itself is left alone.
-     The strip never moves; the left one is a mirror image, so "out" means the same thing in both.
-     It only shows while its portal is fully open or nearly so: as a portal closes the strip fades out ahead of it, and it
-     comes back last as one opens, so no bubble is ever left hanging beside a half-shut portal. */
-  .find-fizz { display: block; position: absolute; z-index: 2; top: 50%; width: 16px; height: 50px; margin-top: -25px; pointer-events: none;
-    opacity: calc((var(--o) - .8) * 5); }
-  .find-fizz.l { left: -10px; transform: scaleX(-1); --o: var(--ol, 0); }
-  .find-fizz.r { right: -10px; --o: var(--or, 0); }
-  .find-fizz b { position: absolute; left: 6px; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; opacity: 0;
-    background: radial-gradient(circle at 36% 32%, #fff 0, #fff 22%, rgba(214, 255, 244, .82) 58%, rgba(170, 236, 255, .9) 100%);
-    box-shadow: 0 0 0 .75px rgba(31, 169, 255, .55), 0 0 4px rgba(20, 224, 180, .75); }
   /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in).
      The whole row is pushed along by a gap in front of the first button that closes up, so the buttons are ordinary
      content of the row the whole way and are cut off at the portal exactly as they are when the row is slid by hand.
