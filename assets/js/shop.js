@@ -301,32 +301,29 @@ window.TP_SHOP = window.TP_SHOP || {
       }
       return null;
     };
-    /* The warp. While the row is moving and a button is part-way into a portal, the portal sinks into a throat, like the
-       funnel of a wormhole: deeper while more of the button's height is in it, so it deepens as a rounded end goes in and
-       eases off as one comes out. It sinks quickly and springs back more slowly, a frame at a time, and goes flat once
-       the row stops. Measurements are in the drawing's units (the portal is 100 across before it is squashed); "out" (+x)
-       is away from the row for both portals, as the left one is drawn mirrored. */
-    /* the tunnel's rings, from the mouth inward: how wide each is, and how far away from the row it sits at full depth */
+    /* The warp. While the row is moving and a button is part-way into a portal, a tunnel opens in the portal's mouth,
+       like the funnel of a wormhole: deeper while more of the button's height is in it, so it deepens as a rounded end
+       goes in and eases off as one comes out. It opens quickly and closes more slowly, a frame at a time, and goes once
+       the row stops. The tunnel is drawn once, at full depth; each frame only fades and grows it as a whole, which
+       phones do without redrawing it (redrawing the rings and bending the swirl every frame made the slide judder on
+       iPhones). Measurements are in the drawing's units (the portal is 100 across before it is squashed); "out" (+x) is
+       away from the row for both portals, as the left one is drawn mirrored. */
+    /* the tunnel's rings, from the mouth inward: how wide each is, and how far away from the row it sits */
     var RINGS = [29, 23, 18, 14, 10.5, 7.5, 5], AWAY = [0, 7, 13, 18, 22, 25.5, 28];
     var dented = function (c) {
-      var g = rail.querySelector('.find-gate.' + c), t = g.querySelector('.t-body');
-      return { bend: g.querySelector('.g-bend'), map: document.querySelector('#gate-pinch-' + c + ' feDisplacementMap'), id: 'url(#gate-pinch-' + c + ')',
-        body: t, rings: t ? [].slice.call(t.querySelectorAll('circle')) : [], hole: g.querySelector('.g-hollow'), now: 0, goal: 0, on: false };
+      var g = rail.querySelector('.find-gate.' + c), tun = g.querySelector('.g-tunnel');
+      if (tun) [].slice.call(tun.querySelectorAll('.t-body circle')).forEach(function (ring, i) {
+        ring.setAttribute('cx', AWAY[i]); ring.setAttribute('r', RINGS[i]);
+      });
+      return { tun: tun, now: 0, goal: 0 };
     };
     var dents = { l: dented('l'), r: dented('r') }, dtick = 0, dthen = 0, still = 0;
-    /* fetch the pinch's map now, so the first warp of a visit is not left waiting for it */
-    if (!calm && dents.r.map) new Image().src = 'assets/img/gate-pinch.png?v=1';
-    var BEND = 16; /* the pinch of the swirl at full depth */
+    /* at the start the tunnel sits small in the middle, a third of its size, and opens out as it deepens */
     var warp = function (e) {
+      if (!e.tun) return;
       var k = e.now;
-      /* the rings open out from the middle: at the start they sit together there, a third of their size */
-      e.rings.forEach(function (ring, i) {
-        ring.setAttribute('cx', (AWAY[i] * k).toFixed(2));
-        ring.setAttribute('r', (RINGS[i] * (.35 + .65 * k)).toFixed(2));
-      });
-      if (e.body) e.body.setAttribute('opacity', Math.min(1, k * 1.8).toFixed(3));
-      if (e.hole) e.hole.setAttribute('opacity', (k * .7).toFixed(3));
-      if (e.map) e.map.setAttribute('scale', (BEND * k).toFixed(2));
+      e.tun.style.setProperty('opacity', Math.min(1, k * 1.8).toFixed(3));
+      e.tun.style.setProperty('transform', k ? 'scale(' + (.35 + .65 * k).toFixed(3) + ')' : 'none');
     };
     var press = function (t) {
       var dt = Math.max(1, Math.min(64, t - dthen)), going = false;
@@ -334,14 +331,7 @@ window.TP_SHOP = window.TP_SHOP || {
       ['l', 'r'].forEach(function (c) {
         var e = dents[c], d = e.goal - e.now;
         if (Math.abs(d) < .004) e.now = e.goal; else { e.now += d * (1 - Math.exp(-dt / (d > 0 ? 70 : 190))); going = true; }
-        var on = e.now > .004;
-        if (!e.bend || !e.body) return;
-        if (on !== e.on) {
-          e.on = on;
-          if (on && e.map) e.bend.setAttribute('filter', e.id); else e.bend.removeAttribute('filter');
-          if (!on) { e.now = 0; warp(e); }
-        }
-        if (on) warp(e);
+        warp(e);
       });
       dtick = going ? requestAnimationFrame(press) : 0;
     };
@@ -358,35 +348,26 @@ window.TP_SHOP = window.TP_SHOP || {
       still = setTimeout(function () { push('l', null); push('r', null); }, 160);
     };
     row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
-    /* The buttons are drawn into the portals too. Where one is part-way into a portal it tapers towards the portal, as if
-       it is being pulled down the tunnel: it is tilted away in 3D, pivoting on its far end, so the end at the portal
-       shrinks, and slid along so that end still meets the portal's edge exactly. The deeper in, the thinner it gets.
-       The browser runs this off the row's own scrolling (a view timeline), so it keeps up with the finger; the tilt for
-       each step is worked out here from the button's width. Where the browser cannot do that, the buttons stay flat. */
-    var SQUEEZE = .45, NEAR = 90; /* how thin the end at the portal gets, at most; and how near the eye is, in px */
-    var tilt = function (w, p) {
-      var a = (1 - p) * w, s = 1 - SQUEEZE * Math.sin(p * Math.PI / 2);
-      if (a < .5) return [0, 0];
-      var sn = Math.min(.85, NEAR * (1 / s - 1) / a), th = Math.asin(sn), sa = NEAR / (NEAR + a * sn);
-      return [a * (1 - Math.cos(th) * sa), th * 180 / Math.PI];
-    };
-    /* none at all when it is flat, so a button sitting right at an edge is not left with an empty 3D setting */
-    var bent = function (dx, th) { return dx || th ? 'translateX(' + dx.toFixed(2) + 'px) perspective(' + NEAR + 'px) rotateY(' + th.toFixed(2) + 'deg)' : 'none'; };
+    /* The buttons are drawn into the portals too. Where one is part-way into a portal it is squeezed thinner, as if it is
+       being pulled down the tunnel: the deeper in, the thinner it gets. Only its height changes, so it keeps its place
+       in the row and the gaps between buttons stay even. (A 3D tilt did this before, but it left gaps and looked bent
+       out of shape on iPhones.) The browser runs this off the row's own scrolling (a view timeline), so it keeps up
+       with the finger. Where the browser cannot do that, the buttons stay as they are. */
+    var SQUEEZE = .42; /* how much thinner a button gets, at most */
+    var thin = function (p) { var s = 1 - SQUEEZE * Math.sin(p * Math.PI / 2); return s > .999 ? 'none' : 'scaleY(' + s.toFixed(3) + ')'; };
     var drawn = [];
     var pull = function () {
       drawn.forEach(function (an) { an.cancel(); });
       drawn = [];
       if (calm || !(mq && mq('(max-width: 699px)').matches) || !window.ViewTimeline || !(window.CSS && CSS.supports && CSS.supports('animation-range', 'entry 0% entry 100%'))) return;
       chips.forEach(function (b) {
-        var w = b.offsetWidth, tl, ins = [], outs = [], i, q, t;
-        if (!w) return;
+        var tl, ins = [], outs = [], i, q;
+        if (!b.offsetWidth) return;
         try { tl = new ViewTimeline({ subject: b, axis: 'inline' }); } catch (err) { return; }
-        for (i = 0; i <= 16; i++) {
-          q = i / 16;
-          t = tilt(w, 1 - q); /* coming out of (or going into) the right-hand portal: q is how much of it is out */
-          ins.push({ offset: q, transformOrigin: '0 50%', transform: bent(t[0], t[1]) });
-          t = tilt(w, q); /* going into the left-hand portal: q is how much of it is in */
-          outs.push({ offset: q, transformOrigin: '100% 50%', transform: bent(-t[0], -t[1]) });
+        for (i = 0; i <= 12; i++) {
+          q = i / 12;
+          ins.push({ offset: q, transform: thin(1 - q) }); /* coming out of (or going into) the right-hand portal: q is how much of it is out */
+          outs.push({ offset: q, transform: thin(q) }); /* going into the left-hand portal: q is how much of it is in */
         }
         try {
           drawn.push(b.animate(ins, { timeline: tl, rangeStart: 'entry 0%', rangeEnd: 'entry 100%', fill: 'none' }));
