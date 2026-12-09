@@ -301,17 +301,33 @@ window.TP_SHOP = window.TP_SHOP || {
       }
       return null;
     };
-    /* The dent. While the row is moving and a button is part-way into a portal, the middle of the portal is pulled in:
-       further while more of the button's height is in it, so it deepens as a rounded end goes in and eases off as one
-       comes out. It sinks in quickly and springs back more slowly, a frame at a time, and goes flat once the row stops. */
+    /* The warp. While the row is moving and a button is part-way into a portal, the portal sinks into a throat, like the
+       funnel of a wormhole: deeper while more of the button's height is in it, so it deepens as a rounded end goes in and
+       eases off as one comes out. It sinks quickly and springs back more slowly, a frame at a time, and goes flat once
+       the row stops. Measurements are in the drawing's units (the portal is 100 across before it is squashed); "out" (+x)
+       is away from the row for both portals, as the left one is drawn mirrored. */
+    /* the tunnel's rings, from the mouth inward: how wide each is, and how far away from the row it sits at full depth */
+    var RINGS = [29, 23, 18, 14, 10.5, 7.5, 5], AWAY = [0, 7, 13, 18, 22, 25.5, 28];
     var dented = function (c) {
-      var g = rail.querySelector('.find-gate.' + c);
-      return { bend: g.querySelector('.g-bend'), map: document.querySelector('#gate-pinch-' + c + ' feDisplacementMap'), shade: g.querySelector('.g-hollow'), id: 'url(#gate-pinch-' + c + ')', now: 0, goal: 0, on: false };
+      var g = rail.querySelector('.find-gate.' + c), t = g.querySelector('.t-body');
+      return { bend: g.querySelector('.g-bend'), map: document.querySelector('#gate-pinch-' + c + ' feDisplacementMap'), id: 'url(#gate-pinch-' + c + ')',
+        body: t, rings: t ? [].slice.call(t.querySelectorAll('circle')) : [], hole: g.querySelector('.g-hollow'), now: 0, goal: 0, on: false };
     };
     var dents = { l: dented('l'), r: dented('r') }, dtick = 0, dthen = 0, still = 0;
-    /* fetch the bend's map now, so the first bend of a visit is not left waiting for it */
+    /* fetch the pinch's map now, so the first warp of a visit is not left waiting for it */
     if (!calm && dents.r.map) new Image().src = 'assets/img/gate-pinch.png?v=1';
-    var BEND = 22; /* the pinch at full depth, in the drawing's units (the portal is 100 across) */
+    var BEND = 16; /* the pinch of the swirl at full depth */
+    var warp = function (e) {
+      var k = e.now;
+      /* the rings open out from the middle: at the start they sit together there, a third of their size */
+      e.rings.forEach(function (ring, i) {
+        ring.setAttribute('cx', (AWAY[i] * k).toFixed(2));
+        ring.setAttribute('r', (RINGS[i] * (.35 + .65 * k)).toFixed(2));
+      });
+      if (e.body) e.body.setAttribute('opacity', Math.min(1, k * 1.8).toFixed(3));
+      if (e.hole) e.hole.setAttribute('opacity', (k * .7).toFixed(3));
+      if (e.map) e.map.setAttribute('scale', (BEND * k).toFixed(2));
+    };
     var press = function (t) {
       var dt = Math.max(1, Math.min(64, t - dthen)), going = false;
       dthen = t;
@@ -319,10 +335,13 @@ window.TP_SHOP = window.TP_SHOP || {
         var e = dents[c], d = e.goal - e.now;
         if (Math.abs(d) < .004) e.now = e.goal; else { e.now += d * (1 - Math.exp(-dt / (d > 0 ? 70 : 190))); going = true; }
         var on = e.now > .004;
-        if (!e.bend || !e.map) return;
-        if (on !== e.on) { e.on = on; if (on) e.bend.setAttribute('filter', e.id); else e.bend.removeAttribute('filter'); }
-        e.map.setAttribute('scale', on ? (BEND * e.now).toFixed(2) : '0');
-        if (e.shade) e.shade.setAttribute('opacity', on ? (e.now * .7).toFixed(3) : '0');
+        if (!e.bend || !e.body) return;
+        if (on !== e.on) {
+          e.on = on;
+          if (on && e.map) e.bend.setAttribute('filter', e.id); else e.bend.removeAttribute('filter');
+          if (!on) { e.now = 0; warp(e); }
+        }
+        if (on) warp(e);
       });
       dtick = going ? requestAnimationFrame(press) : 0;
     };

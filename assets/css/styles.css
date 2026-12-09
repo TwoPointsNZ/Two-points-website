@@ -361,7 +361,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   /* a small portal at each end of the row: the buttons slide into it and out of it.
      One is open only while there is more to see on that side. */
   .find-rail { position: relative; }
-  .find-gate { display: block; position: absolute; top: 50%; width: 72px; height: 72px; margin-top: -36px; border-radius: 50%; overflow: hidden; pointer-events: none;
+  .find-gate { display: block; position: absolute; top: 50%; width: 72px; height: 72px; margin-top: -36px; pointer-events: none;
     filter: drop-shadow(0 0 3px rgba(31, 169, 255, .8)) drop-shadow(0 0 10px rgba(106, 92, 255, .55));
     opacity: calc(var(--o) * 5); transform: scale(calc(var(--sx) * var(--o)), min(1, calc(var(--o) * 5))); }
   /* a round swirl, squashed sideways so it reads as a disc seen from the side */
@@ -369,9 +369,10 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-gate.r { right: -36px; --sx: .4; }
   .find-gate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .find-gate .g-swirl { animation: gate-turn 2.2s linear infinite; }
-  /* the dent: while a button goes through, the middle of the swirl bends in towards the spot where it enters, as if
-     the portal is a skin being pushed in. shop.js turns on a pinch filter (pulling the swirl's pattern in towards the
-     centre) and a soft shadowed hollow there, and sets how deep it goes. Flat, neither is drawn. */
+  /* the warp: while a button goes through, the portal sinks into a throat, like the funnel of a wormhole in a sheet of
+     spacetime. The swirl is pinched in towards its middle (an SVG filter), a dark hollow opens there, and in its mouth a
+     tunnel of glowing rings opens up, each ring smaller, darker and further away from the button than the last.
+     shop.js sets how deep it goes; flat, none of it is drawn. The tunnel never turns with the swirl. */
   /* the two wobbly rims just drift round against each other */
   .find-gate .g-rim { animation: gate-turn 8s linear infinite reverse; }
   .find-gate .g-rim2 { animation: gate-turn 5.5s linear infinite; }
