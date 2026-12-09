@@ -358,6 +358,46 @@ window.TP_SHOP = window.TP_SHOP || {
       still = setTimeout(function () { push('l', null); push('r', null); }, 160);
     };
     row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
+    /* The buttons are drawn into the portals too. Where one is part-way into a portal it tapers towards the portal, as if
+       it is being pulled down the tunnel: it is tilted away in 3D, pivoting on its far end, so the end at the portal
+       shrinks, and slid along so that end still meets the portal's edge exactly. The deeper in, the thinner it gets.
+       The browser runs this off the row's own scrolling (a view timeline), so it keeps up with the finger; the tilt for
+       each step is worked out here from the button's width. Where the browser cannot do that, the buttons stay flat. */
+    var SQUEEZE = .45, NEAR = 90; /* how thin the end at the portal gets, at most; and how near the eye is, in px */
+    var tilt = function (w, p) {
+      var a = (1 - p) * w, s = 1 - SQUEEZE * Math.sin(p * Math.PI / 2);
+      if (a < .5) return [0, 0];
+      var sn = Math.min(.85, NEAR * (1 / s - 1) / a), th = Math.asin(sn), sa = NEAR / (NEAR + a * sn);
+      return [a * (1 - Math.cos(th) * sa), th * 180 / Math.PI];
+    };
+    /* none at all when it is flat, so a button sitting right at an edge is not left with an empty 3D setting */
+    var bent = function (dx, th) { return dx || th ? 'translateX(' + dx.toFixed(2) + 'px) perspective(' + NEAR + 'px) rotateY(' + th.toFixed(2) + 'deg)' : 'none'; };
+    var drawn = [];
+    var pull = function () {
+      drawn.forEach(function (an) { an.cancel(); });
+      drawn = [];
+      if (calm || !(mq && mq('(max-width: 699px)').matches) || !window.ViewTimeline || !(window.CSS && CSS.supports && CSS.supports('animation-range', 'entry 0% entry 100%'))) return;
+      chips.forEach(function (b) {
+        var w = b.offsetWidth, tl, ins = [], outs = [], i, q, t;
+        if (!w) return;
+        try { tl = new ViewTimeline({ subject: b, axis: 'inline' }); } catch (err) { return; }
+        for (i = 0; i <= 16; i++) {
+          q = i / 16;
+          t = tilt(w, 1 - q); /* coming out of (or going into) the right-hand portal: q is how much of it is out */
+          ins.push({ offset: q, transformOrigin: '0 50%', transform: bent(t[0], t[1]) });
+          t = tilt(w, q); /* going into the left-hand portal: q is how much of it is in */
+          outs.push({ offset: q, transformOrigin: '100% 50%', transform: bent(-t[0], -t[1]) });
+        }
+        try {
+          drawn.push(b.animate(ins, { timeline: tl, rangeStart: 'entry 0%', rangeEnd: 'entry 100%', fill: 'none' }));
+          drawn.push(b.animate(outs, { timeline: tl, rangeStart: 'exit 0%', rangeEnd: 'exit 100%', fill: 'none' }));
+        } catch (err) { drawn.forEach(function (an) { an.cancel(); }); drawn = []; }
+      });
+    };
+    pull();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pull);
+    var sized = row.clientWidth;
+    window.addEventListener('resize', function () { if (row.clientWidth !== sized) { sized = row.clientWidth; pull(); } });
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,
        and the buttons come sliding out of it into their places. */
     var waiting = !!(mq && 'IntersectionObserver' in window && mq('(max-width: 699px)').matches && !calm);
