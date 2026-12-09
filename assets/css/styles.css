@@ -143,9 +143,9 @@ html.anim .product .soon::before, html.anim .supplier .soon::before, html.anim .
 /* pill-glow */
 /* The "New: merch" pill: the same slowly flowing rainbow backlight as the badge, kept tight to the pill and soft */
 .store-note { position: relative; isolation: isolate; }
-.store-note::before { content: ""; position: absolute; inset: 0 4px; z-index: -1; border-radius: inherit; pointer-events: none;
+.store-note::before { content: ""; position: absolute; inset: -3px; z-index: -1; border-radius: inherit; pointer-events: none;
   background: linear-gradient(115deg, #14E0B4, #1FA9FF, #6A5CFF, #F15BB5, #14E0B4, #1FA9FF, #6A5CFF); background-size: 200% 200%;
-  filter: blur(7px); opacity: .38; animation: badge-glow 3.5s ease-in-out infinite alternate; }
+  filter: blur(6px); opacity: .42; animation: badge-glow 3.5s ease-in-out infinite alternate; }
 /* the pill's face sits above the glow so the light only shows around the edge */
 .store-note, .store-note:hover { background: transparent; }
 .store-note::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--soft); transition: background .2s ease; pointer-events: none; }
