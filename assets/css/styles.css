@@ -377,7 +377,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-gate.r { right: -36px; --sx: .4; }
   .find-gate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* the tunnel has a layer of its own in front of the buttons, so a button going in is seen inside it */
-  .find-gate.front { z-index: 2; filter: none; }
+  .find-gate.front { z-index: 3; filter: none; }
   .find-gate .g-tunnel { opacity: 0; will-change: transform, opacity; } /* hidden until a button passes; shop.js fades and grows it */
   .find-gate .g-swirl { animation: gate-turn 2.2s linear infinite; }
   /* the warp: while a button goes through, the portal sinks into a throat, like the funnel of a wormhole in a sheet of
@@ -395,17 +395,28 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   /* the throat (shop.js builds it, and marks the row "deep" once it is there). A copy of the buttons carries on from the
      mouth of each portal, hinged at the mouth and swung steeply away from the eye, so a button bends there and tapers
      off to a point about 16px further on, deep in the portal. It dims as it goes, and is only there while its portal
-     is open nearly all the way. With a throat the buttons are cut clean at the mouth, where the copy takes over. */
-  .find-rail.deep .find-chips { -webkit-mask-image: none; mask-image: none; }
+     is open nearly all the way. */
+  /* with a throat the buttons are not faded right out at the mouth: over the portal's near half they turn part
+     see-through (down to --thin of themselves at the mouth), so the swirl glows through them, and the copy in the
+     throat carries on from there at the same strength and fades away to nothing as it goes down */
+  .find-rail.deep .find-chips { --fade: 17px; --thin: .5;
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, calc(1 - var(--ol, 0) * (1 - var(--thin)))) 0, #000 var(--fl), #000 calc(100% - var(--fr)), rgba(0, 0, 0, calc(1 - var(--or, 0) * (1 - var(--thin)))) 100%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, calc(1 - var(--ol, 0) * (1 - var(--thin)))) 0, #000 var(--fl), #000 calc(100% - var(--fr)), rgba(0, 0, 0, calc(1 - var(--or, 0) * (1 - var(--thin)))) 100%); }
+  /* the portal's light falls on what is near it: a soft patch of its violet and blue over each end of the row, strongest
+     at the mouth, that only ever tints what is under it (so the black chosen button stays black). It belongs to the
+     portal and never moves, so nothing has to keep up with the sliding row. */
+  .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 52px; height: 76px; margin-top: -38px; pointer-events: none; mix-blend-mode: multiply; }
+  .find-rail::before { left: 0; opacity: var(--ol, 0); background: radial-gradient(ellipse 52px 38px at 0 50%, rgba(106, 92, 255, .32) 0, rgba(31, 169, 255, .14) 42%, rgba(20, 224, 180, 0) 100%); }
+  .find-rail::after { right: 0; opacity: var(--or, 0); background: radial-gradient(ellipse 52px 38px at 100% 50%, rgba(106, 92, 255, .32) 0, rgba(31, 169, 255, .14) 42%, rgba(20, 224, 180, 0) 100%); }
   .find-rail.deep .find-throat { display: block; position: absolute; z-index: 1; top: 0; bottom: 0; width: 0; pointer-events: none;
     opacity: clamp(0, calc(var(--o) * 3 - 2), 1); transform: scaleX(var(--o)); }
   .find-throat.l { left: 0; --o: var(--ol, 0); }
   .find-throat.r { right: 0; --o: var(--or, 0); }
   .ft-bend { position: absolute; top: 0; bottom: 0; width: 240px; overflow: hidden; -webkit-clip-path: inset(0); clip-path: inset(0); }
   .find-throat.r .ft-bend { left: 0; transform-origin: 0 50%; transform: perspective(56px) rotateY(74deg);
-    -webkit-mask-image: linear-gradient(90deg, #000 0, rgba(0, 0, 0, .85) 24px, transparent 150px); mask-image: linear-gradient(90deg, #000 0, rgba(0, 0, 0, .85) 24px, transparent 150px); }
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, .5) 0, rgba(0, 0, 0, .4) 26px, transparent 150px); mask-image: linear-gradient(90deg, rgba(0, 0, 0, .5) 0, rgba(0, 0, 0, .4) 26px, transparent 150px); }
   .find-throat.l .ft-bend { right: 0; transform-origin: 100% 50%; transform: perspective(56px) rotateY(-74deg);
-    -webkit-mask-image: linear-gradient(270deg, #000 0, rgba(0, 0, 0, .85) 24px, transparent 150px); mask-image: linear-gradient(270deg, #000 0, rgba(0, 0, 0, .85) 24px, transparent 150px); }
+    -webkit-mask-image: linear-gradient(270deg, rgba(0, 0, 0, .5) 0, rgba(0, 0, 0, .4) 26px, transparent 150px); mask-image: linear-gradient(270deg, rgba(0, 0, 0, .5) 0, rgba(0, 0, 0, .4) 26px, transparent 150px); }
   .ft-strip { position: absolute; top: 0; bottom: 0; width: 0; will-change: transform; }
   .find-throat.r .ft-strip { left: 0; }
   .find-throat.l .ft-strip { left: 100%; }
