@@ -371,7 +371,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-rail { position: relative; }
   .find-gate { display: block; position: absolute; top: 50%; width: 72px; height: 72px; margin-top: -36px; pointer-events: none;
     filter: drop-shadow(0 0 3px rgba(31, 169, 255, .8)) drop-shadow(0 0 10px rgba(106, 92, 255, .55));
-    opacity: calc(var(--o) * 5); transform: scale(calc(var(--sx) * var(--o)), min(1, calc(var(--o) * 5))); }
+    opacity: min(1, calc(var(--o) * 4)); transform: scale(calc(var(--sx) * var(--o)), var(--o)) rotate(calc((1 - var(--o)) * -160deg)); }
   /* a round swirl, squashed sideways so it reads as a disc seen from the side */
   .find-gate.l { left: -36px; --sx: -.4; }
   .find-gate.r { right: -36px; --sx: .4; }
@@ -387,9 +387,12 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   /* the two wobbly rims just drift round against each other */
   .find-gate .g-rim { animation: gate-turn 8s linear infinite reverse; }
   .find-gate .g-rim2 { animation: gate-turn 5.5s linear infinite; }
-  /* how far open each portal is, 0 to 1 (--ol, --or), follows the row as it slides: shop.js sets them from how far
-     there is left to slide on that side, so a portal opens and closes with the finger. shop.js also does the easing,
-     a frame at a time, so there is no transition here: a quick flick still opens and closes them gently. */
+  /* how far open each portal is (--ol, --or: 0 shut, 1 open, a little over 1 as it bounces) comes from shop.js, which
+     springs it open and shut a frame at a time, so there is no transition here. Opening, the portal grows out of a
+     point at the end of the row, round from the start, and turns half a turn as it comes; shutting, it winds back down
+     into the point. Half-way, a ring of light flashes round its rim (::after), widening as it goes. */
+  .find-gate:not(.front)::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid rgba(214, 255, 246, .95); pointer-events: none;
+    opacity: clamp(0, calc(var(--o) * (1 - var(--o)) * 3.4), 1); transform: scale(calc(.6 + var(--o) * .62)); }
   .find-gate.l { --o: var(--ol, 0); }
   .find-gate.r { --o: var(--or, 0); }
   /* the throat (shop.js builds it, and marks the row "deep" once it is there). A copy of the buttons carries on from the
@@ -421,8 +424,9 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-throat.r .ft-strip { left: 0; }
   .find-throat.l .ft-strip { left: 100%; }
   .ft-in { position: absolute; top: 0; bottom: 0; left: 0; width: 0; }
-  .ft-pill { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: var(--ink-2); white-space: nowrap; }
-  .ft-pill.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  /* the words are left only as a faint trace in the throat: squashed that small they read as dirt, not as words */
+  .ft-pill { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: transparent; color: color-mix(in srgb, var(--ink-2) 22%, transparent); white-space: nowrap; }
+  .ft-pill.on { background: var(--ink); border-color: var(--ink); color: transparent; color: color-mix(in srgb, #fff 22%, transparent); }
   /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in).
      The whole row is pushed along by a gap in front of the first button that closes up, so the buttons are ordinary
      content of the row the whole way and are cut off at the portal exactly as they are when the row is slid by hand.
@@ -430,7 +434,6 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
      of the page, past the cut; the likely cause is that those layers were not being clipped by the row.)
      The row is also clipped by its own outline while this plays, as a second guard on the same thing. */
   .find-rail.pre .find-chips { overflow: hidden; -webkit-clip-path: inset(-12px 0); clip-path: inset(-12px 0); }
-  .find-rail.pre .find-gate { transition: transform .75s var(--ease), opacity .4s ease; }
   .find-rail.pre .find-chips button:first-child { margin-left: 100vw; }
   .find-rail.pre.in .find-chips button:first-child { animation: chips-in 1.5s cubic-bezier(.2, .62, .2, 1) both; }
   .find-rail.pre .ft-in { transform: translateX(100vw); }

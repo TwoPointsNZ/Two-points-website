@@ -264,34 +264,44 @@ window.TP_SHOP = window.TP_SHOP || {
   x.addEventListener('click', function () { q.value = ''; apply(); q.focus(); });
   bar.querySelector('.find-clear').addEventListener('click', function () { q.value = ''; pick(''); });
   bar.hidden = false;
-  /* The portals at the ends of the refine row (phones, where the row slides sideways). How far open each one is
-     follows the row: shut with nothing left to slide to on its side, fully open once there is 90px or more. */
+  /* The portals at the ends of the refine row (phones, where the row slides sideways). Each one is open while there is
+     anything left to slide to on its side, and shut at that end of the row. */
   var rail = bar.querySelector('.find-rail'), row = bar.querySelector('.find-chips');
   if (rail) {
     var mq = window.matchMedia, calm = !!(mq && mq('(prefers-reduced-motion: reduce)').matches);
-    var open = function (left) { var t = Math.max(0, Math.min(1, left / 90)); return Math.sin(t * Math.PI / 2); };
-    /* What is drawn (now) glides after what the row asks for (goal), a frame at a time, closing a fixed share of the
-       gap each frame. That takes the snap out of a quick flick, and the portal's size is set once per frame however
-       unevenly the phone reports the slide. (A stylesheet transition restarted on every report did the same job
-       before, but on iPhones it juddered.) */
-    var now = { l: 0, r: 0 }, goal = { l: 0, r: 0 }, tick = 0, then = 0;
+    /* A portal is either wanted open or wanted shut (goal, 1 or 0): open as soon as a few pixels of the row are hidden
+       on its side, shut once the row is right at that end. Two different marks, so it cannot flicker at the edge.
+       What is drawn (now) is sprung after that a frame at a time. Opening, the spring is loose: the portal pops out
+       from a point, swells a little past its size and settles. Shutting, it is stiff and dead-beat: the portal
+       snaps down to nothing with no bounce. The stylesheet turns the one number into size, spin and a flash. */
+    var now = { l: 0, r: 0 }, goal = { l: 0, r: 0 }, pace = { l: 0, r: 0 }, tick = 0, then = 0;
     var draw = function () { rail.style.setProperty('--ol', now.l.toFixed(3)); rail.style.setProperty('--or', now.r.toFixed(3)); };
-    var glide = function (t) {
-      var k = 1 - Math.exp(-Math.max(1, Math.min(64, t - then)) / 115), going = false;
+    var spring = function (t) {
+      var left = Math.max(1, Math.min(48, t - then)) / 1000, going = false, h;
       then = t;
+      /* in steps of 4ms at most, so a slow frame cannot throw the spring */
+      while (left > 0) {
+        h = Math.min(.004, left); left -= h;
+        ['l', 'r'].forEach(function (c) {
+          var up = goal[c] > .5, k = up ? 250 : 520, damp = up ? 18 : 46;
+          pace[c] += (k * (goal[c] - now[c]) - damp * pace[c]) * h;
+          now[c] += pace[c] * h;
+          if (now[c] < 0) { now[c] = 0; pace[c] = 0; }
+        });
+      }
       ['l', 'r'].forEach(function (c) {
-        var d = goal[c] - now[c];
-        if (Math.abs(d) < .004) now[c] = goal[c]; else { now[c] += d * k; going = true; }
+        if (Math.abs(goal[c] - now[c]) < .002 && Math.abs(pace[c]) < .03) { now[c] = goal[c]; pace[c] = 0; } else going = true;
       });
       draw();
-      tick = going ? requestAnimationFrame(glide) : 0;
+      tick = going ? requestAnimationFrame(spring) : 0;
     };
-    /* snap: set them straight to where they belong (first showing, a turned phone, the arrival, reduced motion) */
+    var want = function (was, room) { return room > 6 ? 1 : room < 2 ? 0 : was; };
+    /* snap: set them straight to where they belong (a turned phone, reduced motion) */
     var gates = function (snap) {
       var max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
-      goal.l = open(x); goal.r = open(max - x);
-      if (snap || calm || !window.requestAnimationFrame || !window.performance) { now.l = goal.l; now.r = goal.r; draw(); return; }
-      if (!tick) { then = performance.now(); tick = requestAnimationFrame(glide); }
+      goal.l = want(goal.l, x); goal.r = want(goal.r, max - x);
+      if (snap || calm || !window.requestAnimationFrame || !window.performance) { now.l = goal.l; now.r = goal.r; pace.l = pace.r = 0; draw(); return; }
+      if (!tick && (now.l !== goal.l || now.r !== goal.r)) { then = performance.now(); tick = requestAnimationFrame(spring); }
     };
     /* which button is across the line at x, and how tall half of it is there (its ends are round) */
     var through = function (x) {
@@ -342,7 +352,7 @@ window.TP_SHOP = window.TP_SHOP || {
     var sense = function () {
       var box = row.getBoundingClientRect(), max = row.scrollWidth - row.clientWidth, x = row.scrollLeft;
       /* only at a portal that is open nearly all the way: none while one is opening or closing */
-      var hl = x > 60 ? through(box.left) : null, hr = max - x > 60 ? through(box.right) : null;
+      var hl = now.l > .9 ? through(box.left) : null, hr = now.r > .9 ? through(box.right) : null;
       push('l', hl); push('r', hr);
       clearTimeout(still);
       still = setTimeout(function () { push('l', null); push('r', null); }, 160);
@@ -411,12 +421,12 @@ window.TP_SHOP = window.TP_SHOP || {
         if (!es[0].isIntersecting) return;
         seen.disconnect();
         setTimeout(function () {
-          waiting = false; gates(true);
+          waiting = false; gates();
           setTimeout(function () {
             rail.classList.add('in');
             var t0 = Date.now(), watch = function () { if (Date.now() - t0 < 1350) { sense(); requestAnimationFrame(watch); } };
             requestAnimationFrame(watch);
-            setTimeout(function () { rail.classList.remove('pre', 'in'); gates(true); }, 1600);
+            setTimeout(function () { rail.classList.remove('pre', 'in'); gates(); }, 1600);
           }, 700);
         }, 350);
       }, { threshold: .9 });
