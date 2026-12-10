@@ -311,7 +311,7 @@ window.TP_SHOP = window.TP_SHOP || {
     /* the tunnel's rings, from the mouth inward: how wide each is, and how far away from the row it sits */
     var RINGS = [29, 23, 18, 14, 10.5, 7.5, 5], AWAY = [0, 7, 13, 18, 22, 25.5, 28];
     var dented = function (c) {
-      var g = rail.querySelector('.find-gate.' + c), tun = g.querySelector('.g-tunnel');
+      var tun = rail.querySelector('.find-gate.' + c + ' .g-tunnel');
       if (tun) [].slice.call(tun.querySelectorAll('.t-body circle')).forEach(function (ring, i) {
         ring.setAttribute('cx', AWAY[i]); ring.setAttribute('r', RINGS[i]);
       });
@@ -348,38 +348,59 @@ window.TP_SHOP = window.TP_SHOP || {
       still = setTimeout(function () { push('l', null); push('r', null); }, 160);
     };
     row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
-    /* The buttons are drawn into the portals too. Where one is part-way into a portal it is a little smaller, as if it
-       is going away down the tunnel: the more of it is in, the smaller, by SHRINK at most. It shrinks whole, so its
-       words are never bent out of shape, and it shrinks towards its end that is still in the row, so that end keeps
-       its place and the gaps between buttons stay even. (The row's own fade, in the stylesheet, melts the other end
-       into the portal.) The browser runs this off the row's own scrolling (a view timeline), so it keeps up with the
-       finger. Where the browser cannot do that, the buttons stay as they are. */
-    var SHRINK = .16;
-    var small = function (p) { var s = 1 - SHRINK * p * p * (3 - 2 * p); return s > .999 ? 'none' : 'scale(' + s.toFixed(3) + ')'; };
-    var drawn = [];
-    var pull = function () {
-      drawn.forEach(function (an) { an.cancel(); });
-      drawn = [];
-      if (calm || !(mq && mq('(max-width: 699px)').matches) || !window.ViewTimeline || !(window.CSS && CSS.supports && CSS.supports('animation-range', 'entry 0% entry 100%'))) return;
-      chips.forEach(function (b) {
-        var tl, ins = [], outs = [], i, q;
-        if (!b.offsetWidth) return;
-        try { tl = new ViewTimeline({ subject: b, axis: 'inline' }); } catch (err) { return; }
-        for (i = 0; i <= 12; i++) {
-          q = i / 12;
-          ins.push({ offset: q, transformOrigin: '0 50%', transform: small(1 - q) }); /* coming out of (or going into) the right-hand portal: q is how much of it is out */
-          outs.push({ offset: q, transformOrigin: '100% 50%', transform: small(q) }); /* going into the left-hand portal: q is how much of it is in */
-        }
+    /* The buttons really go into the portals. Past the middle of an open portal (its mouth) the row carries on down a
+       throat: a second, see-only copy of the buttons that starts exactly at the mouth and is hinged there, swung
+       steeply away from the eye in 3D, so a button passing the mouth bends at it and tapers off down the tunnel to a
+       point, as if it is being pulled in. The copy is slid by the browser off the row's own scrolling (a scroll
+       timeline), so it keeps up with the finger with nothing done here while the row moves. Where the browser cannot
+       do that, or less motion is asked for, there is no throat and the stylesheet fades the buttons out at the portal
+       instead. */
+    var deep = [], phone = function () { return !!(mq && mq('(max-width: 699px)').matches); };
+    var throat = function () {
+      deep.forEach(function (an) { an.cancel(); });
+      deep = [];
+      [].slice.call(rail.querySelectorAll('.find-throat')).forEach(function (n) { rail.removeChild(n); });
+      rail.classList.remove('deep');
+      if (calm || !phone() || !window.ScrollTimeline || !chips.length) return;
+      var first = chips[0].offsetLeft, last = chips[chips.length - 1], wide = row.clientWidth;
+      var max = last.offsetLeft + last.offsetWidth - first - wide, tl;
+      if (max < 1) return;
+      try { tl = new ScrollTimeline({ source: row, axis: 'inline' }); } catch (err) { return; }
+      ['l', 'r'].forEach(function (c) {
+        var box = document.createElement('div'), bend = document.createElement('div'), strip = document.createElement('div'), inn = document.createElement('div');
+        box.className = 'find-throat ' + c; box.setAttribute('aria-hidden', 'true');
+        bend.className = 'ft-bend'; strip.className = 'ft-strip'; inn.className = 'ft-in';
+        chips.forEach(function (b) {
+          var g = document.createElement('span');
+          g.className = 'ft-pill' + (b.getAttribute('aria-pressed') === 'true' ? ' on' : '');
+          g.textContent = b.textContent;
+          /* measured from the mouth: the left-hand one is where the row starts, the right-hand one where it ends */
+          g.style.setProperty('left', (b.offsetLeft - first - (c === 'r' ? wide : 0)) + 'px');
+          g.style.setProperty('top', b.offsetTop + 'px');
+          g.style.setProperty('width', b.offsetWidth + 'px');
+          g.style.setProperty('height', b.offsetHeight + 'px');
+          inn.appendChild(g);
+        });
+        strip.appendChild(inn); bend.appendChild(strip); box.appendChild(bend); rail.appendChild(box);
         try {
-          drawn.push(b.animate(ins, { timeline: tl, rangeStart: 'entry 0%', rangeEnd: 'entry 100%', fill: 'none' }));
-          drawn.push(b.animate(outs, { timeline: tl, rangeStart: 'exit 0%', rangeEnd: 'exit 100%', fill: 'none' }));
-        } catch (err) { drawn.forEach(function (an) { an.cancel(); }); drawn = []; }
+          deep.push(strip.animate([{ transform: 'translateX(0px)' }, { transform: 'translateX(' + (-max) + 'px)' }], { timeline: tl, fill: 'both' }));
+        } catch (err) { deep.forEach(function (an) { an.cancel(); }); deep = []; }
       });
+      if (deep.length === 2) rail.classList.add('deep');
+      else [].slice.call(rail.querySelectorAll('.find-throat')).forEach(function (n) { rail.removeChild(n); });
     };
-    pull();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pull);
+    throat();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(throat);
     var sized = row.clientWidth;
-    window.addEventListener('resize', function () { if (row.clientWidth !== sized) { sized = row.clientWidth; pull(); } });
+    window.addEventListener('resize', function () { if (row.clientWidth !== sized) { sized = row.clientWidth; throat(); } });
+    /* the copies wear the chosen button's black too */
+    if (window.MutationObserver) new MutationObserver(function () {
+      chips.forEach(function (b, i) {
+        [].slice.call(rail.querySelectorAll('.ft-in')).forEach(function (inn) {
+          if (inn.children[i]) inn.children[i].className = 'ft-pill' + (b.getAttribute('aria-pressed') === 'true' ? ' on' : '');
+        });
+      });
+    }).observe(row, { attributes: true, subtree: true, attributeFilter: ['aria-pressed'] });
     /* On phones the row starts empty. Once it is on screen the right-hand portal opens,
        and the buttons come sliding out of it into their places. */
     var waiting = !!(mq && 'IntersectionObserver' in window && mq('(max-width: 699px)').matches && !calm);

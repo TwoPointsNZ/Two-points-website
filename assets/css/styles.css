@@ -335,10 +335,12 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .gate-defs { position: absolute; width: 0; height: 0; }
 @keyframes gate-turn { to { transform: rotate(360deg); } }
 @keyframes chips-in { from { margin-left: 100vw; } to { margin-left: 0; } }
+@keyframes ghosts-in { from { transform: translateX(100vw); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .find-gate svg { animation: none !important; } .find-gate { transition: none !important; } }
 .find-chips button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
 .find-chips button:hover { border-color: var(--ink-3); color: var(--ink); }
 .find-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.find-throat { display: none; }
 .find-chips button:focus-visible, .find-x:focus-visible, .find-clear:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
 .find-note, .find-none { font-size: 14.5px; color: var(--ink-2); }
 .find-note[hidden], .find-none[hidden] { display: none; }
@@ -374,6 +376,8 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-gate.l { left: -36px; --sx: -.4; }
   .find-gate.r { right: -36px; --sx: .4; }
   .find-gate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* the tunnel has a layer of its own in front of the buttons, so a button going in is seen inside it */
+  .find-gate.front { z-index: 2; filter: none; }
   .find-gate .g-tunnel { opacity: 0; will-change: transform, opacity; } /* hidden until a button passes; shop.js fades and grows it */
   .find-gate .g-swirl { animation: gate-turn 2.2s linear infinite; }
   /* the warp: while a button goes through, the portal sinks into a throat, like the funnel of a wormhole in a sheet of
@@ -388,6 +392,26 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
      a frame at a time, so there is no transition here: a quick flick still opens and closes them gently. */
   .find-gate.l { --o: var(--ol, 0); }
   .find-gate.r { --o: var(--or, 0); }
+  /* the throat (shop.js builds it, and marks the row "deep" once it is there). A copy of the buttons carries on from the
+     mouth of each portal, hinged at the mouth and swung steeply away from the eye, so a button bends there and tapers
+     off to a point about 16px further on, deep in the portal. It dims as it goes, and is only there while its portal
+     is open nearly all the way. With a throat the buttons are cut clean at the mouth, where the copy takes over. */
+  .find-rail.deep .find-chips { -webkit-mask-image: none; mask-image: none; }
+  .find-rail.deep .find-throat { display: block; position: absolute; z-index: 1; top: 0; bottom: 0; width: 0; pointer-events: none;
+    opacity: clamp(0, calc(var(--o) * 3 - 2), 1); transform: scaleX(var(--o)); }
+  .find-throat.l { left: 0; --o: var(--ol, 0); }
+  .find-throat.r { right: 0; --o: var(--or, 0); }
+  .ft-bend { position: absolute; top: 0; bottom: 0; width: 240px; overflow: hidden; -webkit-clip-path: inset(0); clip-path: inset(0); }
+  .find-throat.r .ft-bend { left: 0; transform-origin: 0 50%; transform: perspective(56px) rotateY(74deg);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, rgba(0, 0, 0, .85) 24px, transparent 150px); mask-image: linear-gradient(90deg, #000 0, rgba(0, 0, 0, .85) 24px, transparent 150px); }
+  .find-throat.l .ft-bend { right: 0; transform-origin: 100% 50%; transform: perspective(56px) rotateY(-74deg);
+    -webkit-mask-image: linear-gradient(270deg, #000 0, rgba(0, 0, 0, .85) 24px, transparent 150px); mask-image: linear-gradient(270deg, #000 0, rgba(0, 0, 0, .85) 24px, transparent 150px); }
+  .ft-strip { position: absolute; top: 0; bottom: 0; width: 0; will-change: transform; }
+  .find-throat.r .ft-strip { left: 0; }
+  .find-throat.l .ft-strip { left: 100%; }
+  .ft-in { position: absolute; top: 0; bottom: 0; left: 0; width: 0; }
+  .ft-pill { position: absolute; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: var(--ink-2); white-space: nowrap; }
+  .ft-pill.on { background: var(--ink); border-color: var(--ink); color: #fff; }
   /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in).
      The whole row is pushed along by a gap in front of the first button that closes up, so the buttons are ordinary
      content of the row the whole way and are cut off at the portal exactly as they are when the row is slid by hand.
@@ -398,6 +422,8 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-rail.pre .find-gate { transition: transform .75s var(--ease), opacity .4s ease; }
   .find-rail.pre .find-chips button:first-child { margin-left: 100vw; }
   .find-rail.pre.in .find-chips button:first-child { animation: chips-in 1.5s cubic-bezier(.2, .62, .2, 1) both; }
+  .find-rail.pre .ft-in { transform: translateX(100vw); }
+  .find-rail.pre.in .ft-in { animation: ghosts-in 1.5s cubic-bezier(.2, .62, .2, 1) both; }
   .finding main section:not(.is-off) { padding-top: 40px; }
 }
 /* /find */
