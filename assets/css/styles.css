@@ -378,9 +378,9 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .find-gate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* the tunnel has a layer of its own in front of the buttons, so a button going in is seen inside it */
   .find-gate.front { z-index: 3; filter: none; }
-  .find-gate .g-tunnel { opacity: 0; will-change: transform, opacity; } /* hidden until a button passes; shop.js fades and grows it */
+  .find-gate .g-tunnel { opacity: 0; will-change: transform, opacity; } /* hidden unless a button is in the mouth; shop.js fades and grows it */
   .find-gate .g-swirl { animation: gate-turn 2.2s linear infinite; }
-  /* the warp: while a button goes through, the portal sinks into a throat, like the funnel of a wormhole in a sheet of
+  /* the warp: for as long as a button is part-way through, moving or not, the portal sinks into a throat, like the funnel of a wormhole in a sheet of
      spacetime. A dark hollow and a tunnel of glowing rings open in its mouth, each ring smaller, darker and further away
      from the button than the last. The tunnel is drawn once; shop.js only fades and grows it, so phones never redraw
      it mid-slide. The tunnel never turns with the swirl. */

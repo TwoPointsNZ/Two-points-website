@@ -294,6 +294,8 @@ window.TP_SHOP = window.TP_SHOP || {
       });
       draw();
       tick = going ? requestAnimationFrame(spring) : 0;
+      /* a portal that has just finished opening or shutting: look again at what is in its mouth */
+      if (!going && !calm) sense();
     };
     var want = function (was, room) { return room > 6 ? 1 : room < 2 ? 0 : was; };
     /* snap: set them straight to where they belong (a turned phone, reduced motion) */
@@ -311,10 +313,11 @@ window.TP_SHOP = window.TP_SHOP || {
       }
       return null;
     };
-    /* The warp. While the row is moving and a button is part-way into a portal, a tunnel opens in the portal's mouth,
-       like the funnel of a wormhole: deeper while more of the button's height is in it, so it deepens as a rounded end
-       goes in and eases off as one comes out. It opens quickly and closes more slowly, a frame at a time, and goes once
-       the row stops. The tunnel is drawn once, at full depth; each frame only fades and grows it as a whole, which
+    /* The warp. While a button is part-way into a portal, a tunnel is open in the portal's mouth, like the funnel of a
+       wormhole: deeper while more of the button's height is in it, so it deepens as a rounded end goes in and eases off
+       as one comes out. It opens quickly and closes more slowly, a frame at a time. It stays open for as long as the
+       button is there, whether the row is moving or has been left with a button half-way in; it only closes over the
+       gap between two buttons, or when its portal shuts. The tunnel is drawn once, at full depth; each frame only fades and grows it as a whole, which
        phones do without redrawing it (redrawing the rings and bending the swirl every frame made the slide judder on
        iPhones). Measurements are in the drawing's units (the portal is 100 across before it is squashed); "out" (+x) is
        away from the row for both portals, as the left one is drawn mirrored. */
@@ -327,7 +330,7 @@ window.TP_SHOP = window.TP_SHOP || {
       });
       return { tun: tun, now: 0, goal: 0 };
     };
-    var dents = { l: dented('l'), r: dented('r') }, dtick = 0, dthen = 0, still = 0;
+    var dents = { l: dented('l'), r: dented('r') }, dtick = 0, dthen = 0;
     /* at the start the tunnel sits small in the middle, a third of its size, and opens out as it deepens */
     var warp = function (e) {
       if (!e.tun) return;
@@ -354,8 +357,6 @@ window.TP_SHOP = window.TP_SHOP || {
       /* only at a portal that is open nearly all the way: none while one is opening or closing */
       var hl = now.l > .9 ? through(box.left) : null, hr = now.r > .9 ? through(box.right) : null;
       push('l', hl); push('r', hr);
-      clearTimeout(still);
-      still = setTimeout(function () { push('l', null); push('r', null); }, 160);
     };
     row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
     /* The buttons really go into the portals. Past the middle of an open portal (its mouth) the row carries on down a
@@ -400,9 +401,9 @@ window.TP_SHOP = window.TP_SHOP || {
       else [].slice.call(rail.querySelectorAll('.find-throat')).forEach(function (n) { rail.removeChild(n); });
     };
     throat();
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(throat);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { throat(); if (!calm) sense(); });
     var sized = row.clientWidth;
-    window.addEventListener('resize', function () { if (row.clientWidth !== sized) { sized = row.clientWidth; throat(); } });
+    window.addEventListener('resize', function () { if (row.clientWidth !== sized) { sized = row.clientWidth; throat(); if (!calm) sense(); } });
     /* the copies wear the chosen button's black too */
     if (window.MutationObserver) new MutationObserver(function () {
       chips.forEach(function (b, i) {
