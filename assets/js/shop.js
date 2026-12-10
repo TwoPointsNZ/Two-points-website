@@ -348,13 +348,14 @@ window.TP_SHOP = window.TP_SHOP || {
       still = setTimeout(function () { push('l', null); push('r', null); }, 160);
     };
     row.addEventListener('scroll', function () { gates(); if (!calm) sense(); }, { passive: true });
-    /* The buttons are drawn into the portals too. Where one is part-way into a portal it is squeezed thinner, as if it is
-       being pulled down the tunnel: the deeper in, the thinner it gets. Only its height changes, so it keeps its place
-       in the row and the gaps between buttons stay even. (A 3D tilt did this before, but it left gaps and looked bent
-       out of shape on iPhones.) The browser runs this off the row's own scrolling (a view timeline), so it keeps up
-       with the finger. Where the browser cannot do that, the buttons stay as they are. */
-    var SQUEEZE = .42; /* how much thinner a button gets, at most */
-    var thin = function (p) { var s = 1 - SQUEEZE * Math.sin(p * Math.PI / 2); return s > .999 ? 'none' : 'scaleY(' + s.toFixed(3) + ')'; };
+    /* The buttons are drawn into the portals too. Where one is part-way into a portal it is a little smaller, as if it
+       is going away down the tunnel: the more of it is in, the smaller, by SHRINK at most. It shrinks whole, so its
+       words are never bent out of shape, and it shrinks towards its end that is still in the row, so that end keeps
+       its place and the gaps between buttons stay even. (The row's own fade, in the stylesheet, melts the other end
+       into the portal.) The browser runs this off the row's own scrolling (a view timeline), so it keeps up with the
+       finger. Where the browser cannot do that, the buttons stay as they are. */
+    var SHRINK = .16;
+    var small = function (p) { var s = 1 - SHRINK * p * p * (3 - 2 * p); return s > .999 ? 'none' : 'scale(' + s.toFixed(3) + ')'; };
     var drawn = [];
     var pull = function () {
       drawn.forEach(function (an) { an.cancel(); });
@@ -366,8 +367,8 @@ window.TP_SHOP = window.TP_SHOP || {
         try { tl = new ViewTimeline({ subject: b, axis: 'inline' }); } catch (err) { return; }
         for (i = 0; i <= 12; i++) {
           q = i / 12;
-          ins.push({ offset: q, transform: thin(1 - q) }); /* coming out of (or going into) the right-hand portal: q is how much of it is out */
-          outs.push({ offset: q, transform: thin(q) }); /* going into the left-hand portal: q is how much of it is in */
+          ins.push({ offset: q, transformOrigin: '0 50%', transform: small(1 - q) }); /* coming out of (or going into) the right-hand portal: q is how much of it is out */
+          outs.push({ offset: q, transformOrigin: '100% 50%', transform: small(q) }); /* going into the left-hand portal: q is how much of it is in */
         }
         try {
           drawn.push(b.animate(ins, { timeline: tl, rangeStart: 'entry 0%', rangeEnd: 'entry 100%', fill: 'none' }));

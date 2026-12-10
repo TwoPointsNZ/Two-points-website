@@ -335,7 +335,7 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
 .gate-defs { position: absolute; width: 0; height: 0; }
 @keyframes gate-turn { to { transform: rotate(360deg); } }
 @keyframes chips-in { from { margin-left: 100vw; } to { margin-left: 0; } }
-@media (prefers-reduced-motion: reduce) { .find-gate svg { animation: none !important; } .find-gate, .find-rail::before, .find-rail::after { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .find-gate svg { animation: none !important; } .find-gate { transition: none !important; } }
 .find-chips button { height: 38px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font: 700 14px/1 var(--f); color: var(--ink-2); white-space: nowrap; cursor: pointer; transition: border-color .15s ease, background .15s ease, color .15s ease; }
 .find-chips button:hover { border-color: var(--ink-3); color: var(--ink); }
 .find-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -356,7 +356,13 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
   .finder { margin-top: 24px; }
   .finder + #suppliers { padding-top: 60px; }
   /* one row of refine buttons that slides sideways, out to the screen edges */
-  .find-chips { position: relative; z-index: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .find-chips { position: relative; z-index: 1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    /* the buttons melt into an open portal: over the portal's near half (--fade wide) they fade away to nothing, so there
+       is no hard cut. The fade is as wide as the portal is open (--ol, --or), so with a portal shut the first and last
+       buttons sit whole at the ends of the row. It is part of the row's outline and never moves with the buttons. */
+    --fade: 15px; --fl: calc(var(--ol, 0) * var(--fade)); --fr: calc(var(--or, 0) * var(--fade));
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .3) calc(var(--fl) * .45), #000 var(--fl), #000 calc(100% - var(--fr)), rgba(0, 0, 0, .3) calc(100% - var(--fr) * .45), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, rgba(0, 0, 0, .3) calc(var(--fl) * .45), #000 var(--fl), #000 calc(100% - var(--fr)), rgba(0, 0, 0, .3) calc(100% - var(--fr) * .45), transparent 100%); }
   .find-chips::-webkit-scrollbar { display: none; }
   /* a small portal at each end of the row: the buttons slide into it and out of it.
      One is open only while there is more to see on that side. */
@@ -382,14 +388,6 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
      a frame at a time, so there is no transition here: a quick flick still opens and closes them gently. */
   .find-gate.l { --o: var(--ol, 0); }
   .find-gate.r { --o: var(--or, 0); }
-  /* the buttons are cut off dead straight down the middle of an open portal, and stay solid. Just before the cut a thin
-     strip of the portal's colour shows on them, a few pixels wide, as if a little of it is coming through. The strip
-     stops a hair short of the cut, so a sliver of the button itself is left there as a fine line that follows its
-     rounded ends. It only ever darkens what is under it, so the black selected button stays black. It belongs to the
-     portal and never moves, so nothing has to keep up with the sliding row. */
-  .find-rail::before, .find-rail::after { content: ""; position: absolute; z-index: 2; top: 50%; width: 4px; height: 50px; margin-top: -25px; pointer-events: none; mix-blend-mode: multiply; }
-  .find-rail::before { opacity: var(--ol, 0); left: 1px; background: radial-gradient(ellipse 4px 25px at 0 50%, rgba(118, 116, 236, .17) 0, rgba(96, 160, 250, .08) 55%, rgba(96, 160, 250, 0) 100%); }
-  .find-rail::after { opacity: var(--or, 0); right: 1px; background: radial-gradient(ellipse 4px 25px at 100% 50%, rgba(118, 116, 236, .17) 0, rgba(96, 160, 250, .08) 55%, rgba(96, 160, 250, 0) 100%); }
   /* the arrival: the row waits empty (pre), then the buttons shoot out of the right-hand portal and ease into place (in).
      The whole row is pushed along by a gap in front of the first button that closes up, so the buttons are ordinary
      content of the row the whole way and are cut off at the portal exactly as they are when the row is slid by hand.
@@ -398,7 +396,6 @@ html.anim .trust.hl-on > div:nth-child(4) .mk { transition-delay: .66s; }
      The row is also clipped by its own outline while this plays, as a second guard on the same thing. */
   .find-rail.pre .find-chips { overflow: hidden; -webkit-clip-path: inset(-12px 0); clip-path: inset(-12px 0); }
   .find-rail.pre .find-gate { transition: transform .75s var(--ease), opacity .4s ease; }
-  .find-rail.pre::before, .find-rail.pre::after { transition: opacity .45s ease; }
   .find-rail.pre .find-chips button:first-child { margin-left: 100vw; }
   .find-rail.pre.in .find-chips button:first-child { animation: chips-in 1.5s cubic-bezier(.2, .62, .2, 1) both; }
   .finding main section:not(.is-off) { padding-top: 40px; }
