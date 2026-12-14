@@ -74,3 +74,21 @@ sed -i -E "s#(styles\.css|main\.js)(\?v=[a-z0-9]+)?\"#\1?v=$V\"#" index.html pro
 - All photos and video on the home page are real Two Points site footage. The only AI-derived imagery is the product silhouettes on the shop page.
 - The logo files are the original artwork, only resized. Do not redraw or recolour them.
 - The design is a sister to the Simple website: a dark band top and bottom, a white page between, and the Alpenglow gradient used sparingly.
+
+## Store accounts (built, switched OFF until the accounts database exists)
+
+- **What it does:** customers create an account (`/account.html`), their cart follows them between devices, and a
+  business can apply for trade pricing. Joe approves or declines on the same page (he sees a "Trade applications" card).
+- **Switched off by default:** `assets/js/account-config.js` has a blank `url` and `key`. While blank, the account icon
+  is hidden, nothing extra loads, and `/account.html` says "Accounts open soon".
+- **Database:** its own Supabase project ("Two Points Store"), never the Simple / HQ one. Rules are in
+  `store-backend/schema.sql` (blocked from the web by `.htaccess`). Trade status can only change through Joe's approval;
+  trade prices live only in the database (`trade_prices`, keyed by the card's `data-name`) and are sent only to approved
+  trade customers. They are never in the site's files.
+- **To switch on:** create the project → run `schema.sql` → set Site URL + redirect `https://www.twopoints.co.nz/account.html`
+  and proper email sending (SMTP) in Supabase Auth → put the project URL + PUBLIC key in `account-config.js` → add the
+  project URL to `connect-src` in `.htaccess` → Joe creates his account → add him to `admins` (see the end of `schema.sql`).
+- **Cart rules:** first sign-in on a device joins the device's cart with the account's; after that the newest wins.
+  Signing out clears the device (the cart is safe in the account).
+- `assets/js/vendor/supabase.js` is supabase-js 2.x, self-hosted because the site only allows its own scripts.
+- `privacy.html` describes what accounts keep. Update it if that changes.

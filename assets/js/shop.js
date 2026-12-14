@@ -25,7 +25,12 @@ window.TP_SHOP = window.TP_SHOP || {
 
   var cart = [];
   try { cart = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { cart = []; }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} try { document.dispatchEvent(new CustomEvent('tp-cart-change')); } catch (e) {} }
+  /* For a signed-in customer, account.js keeps this cart saved to their account */
+  window.TP_CART = {
+    get: function () { return cart.map(function (l) { return { id: l.id, name: l.name, img: l.img, qty: l.qty }; }); },
+    set: function (items) { cart = items || []; try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) {} render(); }
+  };
 
   var list = $('#cart-list'), note = $('#cart-note'), countLine = $('#cart-count');
   var countEls = $$('[data-cart-count]'), checkoutBtn = $('#cart-checkout'), emailLink = $('#cart-email');
@@ -63,7 +68,8 @@ window.TP_SHOP = window.TP_SHOP || {
     footEl.hidden = n === 0;
     countLine.textContent = n === 1 ? '1 item' : n + ' items';
     note.classList.remove('flag');
-    note.textContent = connected() ? 'Shipping and GST are worked out at checkout.' : 'Checkout opens when the store launches. Your cart is saved on this device, so it will be here when you come back.';
+    var signedIn = !!document.querySelector('.acct-ico.in');
+    note.textContent = connected() ? 'Shipping and GST are worked out at checkout.' : 'Checkout opens when the store launches. Your cart is saved ' + (signedIn ? 'to your account' : 'on this device') + ', so it will be here when you come back.';
     var body = 'Hi Joe, I am interested in these from the Two Points store:\n\n' +
       cart.map(function (l) { return l.qty + ' x ' + l.name; }).join('\n') + '\n\nThanks';
     emailLink.href = 'mailto:Joe@twopoints.co.nz?subject=' + encodeURIComponent('Two Points store') + '&body=' + encodeURIComponent(body);
