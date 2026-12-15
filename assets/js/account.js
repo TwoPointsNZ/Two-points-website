@@ -1,14 +1,18 @@
-/* Two Points store accounts: sign in, trade pricing and a cart that follows the customer.
-   Runs on the store page (icon, saved cart, trade prices) and on account.html (everything else).
-   Database rules: store-backend/schema.sql. Settings: account-config.js. */
+/* Two Points store accounts: sign in with Shopify, a cart that follows the customer, and trade applications.
+   Runs on the store page (icon, saved cart, trade note) and on account.html (everything else).
+   No server of our own: the browser talks straight to Shopify's Customer Account API.
+   - Sign-in: Shopify's own page emails the customer a code (OAuth with PKCE, public client).
+   - Saved cart and trade application: customer metafields (namespace "custom") that the customer may write.
+   - Trade approval: the customer tag "trade", which only the shop owner can set in Shopify admin.
+   Settings: account-config.js. */
 (function () {
   var CFG = window.TP_ACCOUNT || {};
-  var ON = !!(CFG.url && CFG.key);
+  var ON = !!(CFG.shop && CFG.clientId);
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return [].slice.call((c || document).querySelectorAll(s)); };
   var page = $('#acct');
-  var SESSION_KEY = 'tp-acct', SYNC_KEY = 'tp-cart-sync';
-  var sb = null, user = null, profile = null;
+  var SESSION_KEY = 'tp-acct', SYNC_KEY = 'tp-cart-sync', FLOW_KEY = 'tp-acct-flow', EP_KEY = 'tp-acct-ep';
+  var session = null, me = null, ep = null;
 
   function show(id) {
     if (!page) return;
@@ -18,29 +22,13 @@
 
   $$('[data-acct]').forEach(function (el) { el.hidden = false; });
 
-  var hasSession = false;
-  try { hasSession = !!localStorage.getItem(SESSION_KEY); } catch (e) {}
-  var returning = /[?#&](code|access_token|error_description|type)=/.test(location.href);
-  if (!page && !hasSession) return;          // store page, nobody signed in: nothing more to load
+  function read(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function write(key, v) { try { if (v) localStorage.setItem(key, JSON.stringify(v)); else localStorage.removeItem(key); } catch (e) {} }
 
-  function plain(err) {
-    var m = String((err && (err.message || err.error_description)) || err || '');
-    if (/invalid login|invalid credentials/i.test(m)) return 'That email and password do not match.';
-    if (/already registered|already exists/i.test(m)) return 'There is already an account for that email. Try signing in.';
-    if (/not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox for our link.';
-    if (/rate limit|too many|security purposes/i.test(m)) return 'Too many tries. Wait a minute and try again.';
-    if (/password/i.test(m) && /least|short|weak/i.test(m)) return 'Please pick a longer password (at least 8 characters).';
-    if (/expired|invalid.*(link|token)/i.test(m)) return 'That link has expired. Please ask for a new one.';
-    if (/fetch|network|load failed/i.test(m)) return 'Could not reach the store. Check your connection and try again.';
-    if (/business name|sign in first|not allowed|no trade application/i.test(m)) return m + '.';
-    return 'Sorry, that did not work. Please try again.';
-  }
-
-  var lib = document.createElement('script');
-  lib.src = '/assets/js/vendor/supabase.js?v=2';
-  lib.onload = start;
-  lib.onerror = function () { say('Could not load the sign-in. Check your connection and refresh the page.', true); show('out'); };
-  document.head.appendChild(lib);
+  session = read(SESSION_KEY);
+  var params = new URLSearchParams(location.search);
+  var returning = !!page && (params.has('code') || params.has('error'));
+  if (!page && !session) return;          // store page, nobody signed in: nothing more to do
 
   var msg = $('#acct-msg');
   function say(text, bad) {
@@ -53,56 +41,158 @@
   function busy(form, on, label) {
     var b = $('button[type=submit]', form);
     if (!b) return;
-    if (on) { b.dataset.label = b.textContent; b.textContent = label || 'One moment…'; b.disabled = true; }
-    else { b.textContent = b.dataset.label || b.textContent; b.disabled = false; }
+    if (on) { b._was = [].slice.call(b.childNodes); b.textContent = label || 'One moment…'; b.disabled = true; }
+    else { if (b._was) { b.textContent = ''; b._was.forEach(function (n) { b.appendChild(n); }); b._was = null; } b.disabled = false; }
   }
   function val(form, name) { var f = form.elements[name]; return f ? String(f.value || '').trim() : ''; }
+  var OFFLINE = 'Could not reach the store. Check your connection and try again.';
 
-  function start() {
-    sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { storageKey: SESSION_KEY, flowType: 'pkce' } });
-    var recovering = false;
-    sb.auth.onAuthStateChange(function (event, session) {
-      // Never call the database from inside this callback: hand over to the next tick.
-      setTimeout(function () {
-        if (event === 'PASSWORD_RECOVERY') { recovering = true; user = session && session.user; markIcon(); show('newpass'); return; }
-        if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') return;
-        var was = user && user.id;
-        user = session ? session.user : null;
-        markIcon();
-        if (!user) { profile = null; clearTrade(); if (page && !recovering) show('out'); return; }
-        if (was === user.id && profile) return;
-        loadProfile().then(function () {
-          if (page && !recovering) { fill(); show('in'); loadAdmin(); }
-          syncCart();
-          tradePrices();
-        });
-      }, 0);
+  /* ── Talking to Shopify ── */
+  function json(r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
+  /* Where Shopify's sign-in and account addresses are. Asked once per visit, from the shop's own address. */
+  function endpoints() {
+    if (ep) return Promise.resolve(ep);
+    try { ep = JSON.parse(sessionStorage.getItem(EP_KEY) || 'null'); } catch (e) { ep = null; }
+    if (ep && ep.shop === CFG.shop) return Promise.resolve(ep);
+    var base = 'https://' + CFG.shop + '/.well-known/';
+    return Promise.all([fetch(base + 'openid-configuration').then(json), fetch(base + 'customer-account-api').then(json)]).then(function (d) {
+      ep = { shop: CFG.shop, auth: d[0].authorization_endpoint, token: d[0].token_endpoint, out: d[0].end_session_endpoint, api: d[1].graphql_api };
+      if (!ep.auth || !ep.token || !ep.api) { ep = null; throw new Error('sign-in addresses missing'); }
+      try { sessionStorage.setItem(EP_KEY, JSON.stringify(ep)); } catch (e) {}
+      return ep;
     });
-    if (page) wire();
-    if (page && returning) history.replaceState(null, '', location.pathname);
+  }
+  function b64(bytes) {
+    var s = ''; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function random(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return b64(a); }
+  function tokenCall(fields) {
+    return endpoints().then(function (e) {
+      fields.client_id = CFG.clientId;
+      return fetch(e.token, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString() });
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || !d.access_token) { var err = new Error(d.error || 'token'); err.refused = r.status >= 400 && r.status < 500; throw err; }
+        session = { access: d.access_token, refresh: d.refresh_token || (session && session.refresh) || '', id: d.id_token || (session && session.id) || '', exp: Date.now() + (Number(d.expires_in) || 3600) * 1000 };
+        write(SESSION_KEY, session);
+        return session.access;
+      });
+    });
+  }
+  function forget() { session = null; me = null; write(SESSION_KEY, null); }
+  var refreshing = null;
+  /* A token that is good for at least another minute, or null when nobody is signed in */
+  function token(force) {
+    if (!session) return Promise.resolve(null);
+    if (!force && session.exp - Date.now() > 60000) return Promise.resolve(session.access);
+    if (!session.refresh) { forget(); return Promise.resolve(null); }
+    if (!refreshing) refreshing = tokenCall({ grant_type: 'refresh_token', refresh_token: session.refresh }).then(
+      function (t) { refreshing = null; return t; },
+      function (err) { refreshing = null; if (err.refused) { forget(); return null; } throw err; });
+    return refreshing;
+  }
+  /* The checkout (shop.js) asks for this, so a signed-in customer stays signed in at Shopify's checkout */
+  window.TP_ACCT_TOKEN = function () { return token().catch(function () { return null; }); };
+
+  function gql(query, variables, again) {
+    return Promise.all([endpoints(), token()]).then(function (a) {
+      if (!a[1]) { var gone = new Error('signed out'); gone.signedOut = true; throw gone; }
+      return fetch(a[0].api, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': a[1] }, body: JSON.stringify({ query: query, variables: variables || {} }) });
+    }).then(function (r) {
+      if (r.status === 401 && !again) return token(true).then(function () { return gql(query, variables, true); });
+      if (r.status === 401) { forget(); var gone = new Error('signed out'); gone.signedOut = true; throw gone; }
+      return json(r);
+    }).then(function (d) {
+      if (d && d.data !== undefined && !(d.errors && d.errors.length)) return d.data;
+      if (d && d.data !== undefined) return d.data;
+      throw new Error((d && d.errors && d.errors[0] && d.errors[0].message) || 'no data');
+    });
   }
 
-  function markIcon() {
+  function signIn() {
+    var verifier = random(48), state = random(16);
+    return Promise.all([endpoints(), crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))]).then(function (a) {
+      write(FLOW_KEY, { verifier: verifier, state: state, at: Date.now() });
+      var u = new URL(a[0].auth);
+      u.searchParams.set('scope', 'openid email customer-account-api:full');
+      u.searchParams.set('client_id', CFG.clientId);
+      u.searchParams.set('response_type', 'code');
+      u.searchParams.set('redirect_uri', location.origin + '/account.html');
+      u.searchParams.set('state', state);
+      u.searchParams.set('nonce', random(16));
+      u.searchParams.set('code_challenge', b64(new Uint8Array(a[1])));
+      u.searchParams.set('code_challenge_method', 'S256');
+      location.href = u.toString();
+    });
+  }
+  /* Back from Shopify's sign-in page with a one-time code: swap it for the customer's session */
+  function finishSignIn() {
+    var flow = read(FLOW_KEY); write(FLOW_KEY, null);
+    var code = params.get('code'), state = params.get('state'), problem = params.get('error');
+    history.replaceState(null, '', location.pathname);
+    if (problem) return Promise.reject(new Error(problem === 'access_denied' ? 'cancelled' : 'refused'));
+    if (!flow || !code || flow.state !== state) return Promise.reject(new Error('stale'));
+    return tokenCall({ grant_type: 'authorization_code', redirect_uri: location.origin + '/account.html', code: code, code_verifier: flow.verifier });
+  }
+
+  /* ── The customer ── */
+  var FIELDS = { business: 'trade_business', nzbn: 'trade_nzbn', phone: 'trade_phone', note: 'trade_note', applied: 'trade_applied_on', cart: 'saved_cart' };
+  var TYPES = { trade_business: 'single_line_text_field', trade_nzbn: 'single_line_text_field', trade_phone: 'single_line_text_field', trade_note: 'multi_line_text_field', trade_applied_on: 'date', saved_cart: 'json' };
+  function loadMe() {
+    var q = 'query{customer{id firstName lastName emailAddress{emailAddress}' +
+      Object.keys(FIELDS).map(function (k) { return ' ' + k + ':metafield(namespace:"custom",key:"' + FIELDS[k] + '"){value}'; }).join('') + '}}';
+    return gql(q).then(function (d) {
+      var c = d && d.customer;
+      if (!c) throw new Error('no customer');
+      var v = function (k) { return (c[k] && c[k].value) || ''; };
+      me = { id: c.id, first: c.firstName || '', last: c.lastName || '', email: (c.emailAddress && c.emailAddress.emailAddress) || '',
+        business: v('business'), nzbn: v('nzbn'), phone: v('phone'), note: v('note'), applied: v('applied'), cartRaw: v('cart'), tags: [] };
+      /* Tags are set by the shop owner only. Asked for on their own, so a hiccup here never blocks sign-in. */
+      return gql('query{customer{tags}}').then(function (t) {
+        me.tags = ((t && t.customer && t.customer.tags) || []).map(function (s) { return String(s).toLowerCase().trim(); });
+      }, function () {});
+    }).then(function () { return me; });
+  }
+  function tradeStatus() {
+    if (!me) return 'none';
+    if (me.tags.indexOf('trade') > -1) return 'approved';
+    if (me.tags.indexOf('trade-declined') > -1) return 'declined';
+    return me.applied ? 'pending' : 'none';
+  }
+  function setFields(values) {
+    var set = [], del = [];
+    Object.keys(values).forEach(function (key) {
+      var item = { ownerId: me.id, namespace: 'custom', key: key };
+      if (values[key] === '') del.push(item); else { item.type = TYPES[key]; item.value = values[key]; set.push(item); }
+    });
+    var run = set.length ? gql('mutation($m:[MetafieldsSetInput!]!){metafieldsSet(metafields:$m){userErrors{field message}}}', { m: set }).then(function (d) {
+      var errs = d && d.metafieldsSet && d.metafieldsSet.userErrors;
+      if (!d || !d.metafieldsSet || (errs && errs.length)) throw new Error((errs && errs[0] && errs[0].message) || 'not saved');
+    }) : Promise.resolve();
+    /* an emptied optional answer is removed; if that fails the old answer simply stays */
+    return run.then(function () {
+      if (!del.length) return;
+      return gql('mutation($m:[MetafieldIdentifierInput!]!){metafieldsDelete(metafields:$m){userErrors{field message}}}', { m: del }).catch(function () {});
+    });
+  }
+
+  function mark() {
+    var inn = !!session;
     $$('.acct-ico').forEach(function (a) {
-      a.classList.toggle('in', !!user);
-      a.setAttribute('aria-label', user ? 'Your account (signed in)' : 'Sign in or create an account');
+      a.classList.toggle('in', inn);
+      a.setAttribute('aria-label', inn ? 'Your account (signed in)' : 'Sign in or create an account');
     });
-    $$('[data-acct-out]').forEach(function (el) { el.hidden = !!user; });
-    $$('[data-acct-in]').forEach(function (el) { el.hidden = !user; });
-  }
-
-  function loadProfile() {
-    return sb.from('profiles').select('*').eq('id', user.id).maybeSingle().then(function (r) {
-      profile = r.data || { id: user.id, email: user.email, full_name: '', phone: '', trade_status: 'none' };
-    }, function () { profile = { id: user.id, email: user.email, full_name: '', phone: '', trade_status: 'none' }; });
+    $$('[data-acct-out]').forEach(function (el) { el.hidden = inn; });
+    $$('[data-acct-in]').forEach(function (el) { el.hidden = !inn; });
+    $$('[data-acct-trade]').forEach(function (el) { el.hidden = tradeStatus() !== 'approved'; });
   }
 
   /* ── The saved cart ──
+     Kept in the customer's Shopify record as { at, items }.
      First sign-in on a device: the device's cart and the account's cart are joined.
      After that the newest one wins, so something removed on the phone stays removed on the laptop. */
   var pushTimer = null;
-  function syncState() { try { return JSON.parse(localStorage.getItem(SYNC_KEY) || 'null'); } catch (e) { return null; } }
-  function setSync(s) { try { if (s) localStorage.setItem(SYNC_KEY, JSON.stringify(s)); else localStorage.removeItem(SYNC_KEY); } catch (e) {} }
   function clean(items) {
     if (!Array.isArray(items)) return [];
     return items.filter(function (l) {
@@ -120,39 +210,36 @@
     return out;
   }
   function pushCart() {
-    if (!user || !window.TP_CART) return Promise.resolve();
-    var uid = user.id;
-    return sb.from('carts').upsert({ user_id: uid, items: clean(window.TP_CART.get()) }).select('updated_at').single().then(function (r) {
-      if (r.error || !r.data) return;
-      setSync({ uid: uid, at: r.data.updated_at, dirty: false });
+    if (!me || !window.TP_CART) return Promise.resolve();
+    var uid = me.id, at = new Date().toISOString();
+    return setFields({ saved_cart: JSON.stringify({ at: at, items: clean(window.TP_CART.get()) }) }).then(function () {
+      write(SYNC_KEY, { uid: uid, at: at, dirty: false });
       cartLine();
     }, function () {});
   }
   function syncCart() {
     cartLine();
-    if (!user || !window.TP_CART) return;
-    var uid = user.id;
-    sb.from('carts').select('items, updated_at').eq('user_id', uid).maybeSingle().then(function (r) {
-      if (r.error) return;
-      var s = syncState(), local = clean(window.TP_CART.get()), remote = r.data;
-      var theirs = remote ? clean(remote.items) : [];
-      if (!s || s.uid !== uid) { window.TP_CART.set(join(theirs, local)); return pushCart(); }
-      if (!remote) return pushCart();
-      if (Date.parse(remote.updated_at) > Date.parse(s.at)) {
-        if (s.dirty) { window.TP_CART.set(join(local, theirs)); return pushCart(); }
-        window.TP_CART.set(theirs);
-        setSync({ uid: uid, at: remote.updated_at, dirty: false });
-        cartLine();
-        return;
-      }
-      if (s.dirty) return pushCart();
-    }, function () {});
+    if (!me || !window.TP_CART) return;
+    var remote = null;
+    try { remote = JSON.parse(me.cartRaw || 'null'); } catch (e) { remote = null; }
+    if (remote && (typeof remote.at !== 'string' || isNaN(Date.parse(remote.at)))) remote = null;
+    var s = read(SYNC_KEY), local = clean(window.TP_CART.get()), theirs = remote ? clean(remote.items) : [];
+    if (!s || s.uid !== me.id) { window.TP_CART.set(join(theirs, local)); return pushCart(); }
+    if (!remote) return pushCart();
+    if (Date.parse(remote.at) > Date.parse(s.at)) {
+      if (s.dirty) { window.TP_CART.set(join(local, theirs)); return pushCart(); }
+      window.TP_CART.set(theirs);
+      write(SYNC_KEY, { uid: me.id, at: remote.at, dirty: false });
+      cartLine();
+      return;
+    }
+    if (s.dirty) return pushCart();
   }
   document.addEventListener('tp-cart-change', function () {
     cartLine();
-    if (!user) return;
-    var s = syncState();
-    if (s && s.uid === user.id) { s.dirty = true; setSync(s); }
+    if (!me) return;
+    var s = read(SYNC_KEY);
+    if (s && s.uid === me.id) { s.dirty = true; write(SYNC_KEY, s); }
     clearTimeout(pushTimer);
     pushTimer = setTimeout(pushCart, 700);
   });
@@ -164,184 +251,94 @@
       : (n === 1 ? '1 item' : n + ' items') + ' saved in your cart. They will be there on any device you sign in on.';
   }
 
-  /* ── Trade prices: only fetched for approved trade customers, never in the page's own files ── */
-  function clearTrade() { $$('.ptrade').forEach(function (p) { p.remove(); }); }
-  function tradePrices() {
-    clearTrade();
-    if (!profile || profile.trade_status !== 'approved' || !$('.product')) return;
-    sb.from('trade_prices').select('product, price_nzd').then(function (r) {
-      if (r.error || !r.data) return;
-      var by = {};
-      r.data.forEach(function (p) { by[String(p.product).toLowerCase()] = Number(p.price_nzd); });
-      $$('.product[data-name]').forEach(function (card) {
-        var price = by[card.dataset.name.toLowerCase()];
-        if (!(price >= 0)) return;
-        var p = document.createElement('p');
-        p.className = 'ptrade';
-        p.textContent = 'Your trade price: $' + price.toFixed(2).replace(/\.00$/, '') + ' incl GST';
-        var foot = $('.pact', card) || card.lastElementChild;
-        card.insertBefore(p, foot);
-      });
-    }, function () {});
-  }
-
   /* ── The account page ── */
   function fill() {
-    $('#acct-hello').textContent = profile.full_name ? 'Hi ' + profile.full_name.split(' ')[0] + '.' : 'Your account.';
-    $('#acct-email').textContent = user.email || '';
+    $('#acct-hello').textContent = me.first ? 'Hi ' + me.first + '.' : 'Your account.';
+    $('#acct-email').textContent = me.email;
     var d = $('#acct-details');
-    d.elements.full_name.value = profile.full_name || '';
-    d.elements.phone.value = profile.phone || '';
-    var st = profile.trade_status || 'none';
+    d.elements.first.value = me.first; d.elements.last.value = me.last;
+    var st = tradeStatus();
     $$('[data-trade]', page).forEach(function (el) { el.hidden = el.getAttribute('data-trade').split(' ').indexOf(st) < 0; });
     var t = $('#acct-trade');
-    if (st === 'declined' || st === 'none') {
-      t.elements.business.value = profile.business_name || '';
-      t.elements.nzbn.value = profile.nzbn || '';
-      t.elements.note.value = profile.trade_note || '';
-    }
-    $$('[data-biz]', page).forEach(function (el) { el.textContent = profile.business_name || 'your business'; });
+    t.elements.business.value = me.business; t.elements.nzbn.value = me.nzbn;
+    t.elements.phone.value = me.phone; t.elements.note.value = me.note;
+    $$('[data-biz]', page).forEach(function (el) { el.textContent = me.business || 'your business'; });
+    var more = $('#acct-shopify');
+    if (more && ep && ep.api) more.href = ep.api.split('/customer/api/')[0];
     cartLine();
   }
 
-  function loadAdmin() {
-    var box = $('#acct-admin'), list = $('#acct-admin-list');
-    box.hidden = true;
-    sb.rpc('is_admin').then(function (r) {
-      if (r.error || r.data !== true) return;
-      return sb.rpc('trade_applications').then(function (a) {
-        if (a.error) return;
-        box.hidden = false;
-        list.innerHTML = '';
-        var rows = a.data || [];
-        $('#acct-admin-none').hidden = rows.length > 0;
-        var waiting = rows.filter(function (p) { return p.trade_status === 'pending'; }).length;
-        $('#acct-admin-count').textContent = waiting ? waiting + ' waiting' : 'None waiting';
-        $('#acct-admin-count').classList.toggle('hot', waiting > 0);
-        rows.forEach(function (p) {
-          var li = document.createElement('li');
-          li.className = 'acct-app';
-          li.innerHTML = '<div><b></b><span class="who"></span><span class="note"></span></div>' +
-            '<div class="acct-app-do"><i class="acct-tag"></i><button class="btn small ink" type="button">Approve</button><button class="btn small paper" type="button">Decline</button></div>';
-          $('b', li).textContent = p.business_name || '(no business name)';
-          $('.who', li).textContent = [p.full_name, p.email, p.phone, p.nzbn ? 'NZBN ' + p.nzbn : ''].filter(Boolean).join(' · ');
-          $('.note', li).textContent = p.trade_note || '';
-          var tag = $('.acct-tag', li);
-          tag.textContent = p.trade_status === 'pending' ? 'Waiting' : p.trade_status === 'approved' ? 'Trade' : 'Declined';
-          tag.classList.add(p.trade_status);
-          var btns = $$('button', li);
-          btns[0].hidden = p.trade_status === 'approved';
-          btns[1].hidden = p.trade_status === 'declined';
-          btns[1].textContent = p.trade_status === 'approved' ? 'Remove trade' : 'Decline';
-          btns.forEach(function (b, i) {
-            b.addEventListener('click', function () {
-              btns.forEach(function (x) { x.disabled = true; });
-              sb.rpc('decide_trade', { p_user: p.id, p_approve: i === 0 }).then(function (d) {
-                if (d.error) { say(plain(d.error), true); btns.forEach(function (x) { x.disabled = false; }); return; }
-                say((p.business_name || p.email) + (i === 0 ? ' now has trade pricing.' : ' does not have trade pricing.'));
-                loadAdmin();
-              });
-            });
-          });
-          list.appendChild(li);
-        });
-      });
-    });
-  }
-
   function wire() {
-    $$('[data-go]', page).forEach(function (b) {
-      b.addEventListener('click', function () { say(''); show(b.getAttribute('data-go')); });
-    });
-
-    $('#acct-signin').addEventListener('submit', function (e) {
-      e.preventDefault(); var f = e.target; say(''); busy(f, true, 'Signing in…');
-      sb.auth.signInWithPassword({ email: val(f, 'email'), password: f.elements.password.value }).then(function (r) {
-        busy(f, false);
-        if (r.error) say(plain(r.error), true); else f.reset();
-      });
-    });
-
-    $('#acct-create').addEventListener('submit', function (e) {
-      e.preventDefault(); var f = e.target; say('');
-      if (f.elements.password.value.length < 8) { say('Please pick a password of at least 8 characters.', true); return; }
-      busy(f, true, 'Creating your account…');
-      sb.auth.signUp({
-        email: val(f, 'email'), password: f.elements.password.value,
-        options: { data: { full_name: val(f, 'full_name') }, emailRedirectTo: location.origin + '/account.html' }
-      }).then(function (r) {
-        busy(f, false);
-        if (r.error) { say(plain(r.error), true); return; }
-        f.reset();
-        if (!r.data || !r.data.session) { show('out'); say('Nearly there. We have emailed you a link. Tap it to confirm your address, then sign in.'); }
-      });
-    });
-
-    $('#acct-forgot').addEventListener('submit', function (e) {
-      e.preventDefault(); var f = e.target; say(''); busy(f, true, 'Sending…');
-      sb.auth.resetPasswordForEmail(val(f, 'email'), { redirectTo: location.origin + '/account.html' }).then(function (r) {
-        busy(f, false);
-        if (r.error) { say(plain(r.error), true); return; }
-        f.reset(); show('out');
-        say('If there is an account for that email, a link to set a new password is on its way.');
-      });
-    });
-
-    $('#acct-newpass').addEventListener('submit', function (e) {
-      e.preventDefault(); var f = e.target; say('');
-      if (f.elements.password.value.length < 8) { say('Please pick a password of at least 8 characters.', true); return; }
-      busy(f, true, 'Saving…');
-      sb.auth.updateUser({ password: f.elements.password.value }).then(function (r) {
-        busy(f, false);
-        if (r.error) { say(plain(r.error), true); return; }
-        f.reset();
-        loadProfile().then(function () { fill(); show('in'); loadAdmin(); say('Your new password is saved.'); });
-      });
+    $('#acct-go').addEventListener('click', function () {
+      var b = this; say(''); b.disabled = true;
+      signIn().catch(function () { b.disabled = false; say(OFFLINE, true); });
     });
 
     $('#acct-details').addEventListener('submit', function (e) {
       e.preventDefault(); var f = e.target; say(''); busy(f, true, 'Saving…');
-      var next = { full_name: val(f, 'full_name').slice(0, 120), phone: val(f, 'phone').slice(0, 40) };
-      sb.from('profiles').update(next).eq('id', user.id).then(function (r) {
-        busy(f, false);
-        if (r.error) { say(plain(r.error), true); return; }
-        profile.full_name = next.full_name; profile.phone = next.phone;
+      var next = { firstName: val(f, 'first').slice(0, 60), lastName: val(f, 'last').slice(0, 60) };
+      gql('mutation($i:CustomerUpdateInput!){customerUpdate(input:$i){userErrors{field message}}}', { i: next }).then(function (d) {
+        var errs = d && d.customerUpdate && d.customerUpdate.userErrors;
+        if (!d || !d.customerUpdate || (errs && errs.length)) throw new Error('not saved');
+        me.first = next.firstName; me.last = next.lastName;
         fill(); say('Saved.');
-      });
+      }).catch(function (err) { if (!lost(err)) say('Sorry, that did not save. Please try again.', true); }).then(function () { busy(f, false); });
     });
 
     $('#acct-trade').addEventListener('submit', function (e) {
       e.preventDefault(); var f = e.target; say('');
-      if (val(f, 'business').length < 2) { say('Please add your business name.', true); return; }
+      var next = { business: val(f, 'business').slice(0, 160), nzbn: val(f, 'nzbn').slice(0, 20), phone: val(f, 'phone').slice(0, 40), note: val(f, 'note').slice(0, 600) };
+      if (next.business.length < 2) { say('Please add your business name.', true); return; }
       busy(f, true, 'Sending…');
-      sb.rpc('apply_for_trade', { p_business: val(f, 'business'), p_nzbn: val(f, 'nzbn'), p_note: val(f, 'note') }).then(function (r) {
-        busy(f, false);
-        if (r.error) { say(plain(r.error), true); return; }
-        loadProfile().then(function () { fill(); say('Thanks. Your trade application is in. We will email you once it is checked.'); });
-      });
+      var today = new Date().toISOString().slice(0, 10);
+      setFields({ trade_business: next.business, trade_nzbn: next.nzbn, trade_phone: next.phone, trade_note: next.note, trade_applied_on: today }).then(function () {
+        me.business = next.business; me.nzbn = next.nzbn; me.phone = next.phone; me.note = next.note; me.applied = today;
+        fill(); say('Thanks. Your trade application is in. We will email you once it is checked.');
+      }).catch(function (err) { if (!lost(err)) say('Sorry, that did not send. Please try again, or email Joe@twopoints.co.nz.', true); }).then(function () { busy(f, false); });
     });
 
     $('#acct-signout').addEventListener('click', function () {
       say('');
       clearTimeout(pushTimer);
-      pushCart().then(function () { return sb.auth.signOut(); }).then(function () {
+      pushCart().then(function () {
+        var id = session && session.id, out = ep && ep.out;
         // The cart is safe in the account, so clear this device for whoever uses it next.
-        setSync(null);
+        forget(); write(SYNC_KEY, null);
         if (window.TP_CART) window.TP_CART.set([]);
-        say('You are signed out. Your cart is saved to your account.');
-      });
-    });
-
-    var del = $('#acct-delete'), sure = $('#acct-delete-sure');
-    del.addEventListener('click', function () { sure.hidden = false; del.hidden = true; $('button', sure).focus(); });
-    $('#acct-delete-no').addEventListener('click', function () { sure.hidden = true; del.hidden = false; });
-    $('#acct-delete-yes').addEventListener('click', function () {
-      sb.rpc('delete_my_account').then(function (r) {
-        if (r.error) { say(plain(r.error), true); return; }
-        sure.hidden = true; del.hidden = false;
-        setSync(null);
-        sb.auth.signOut({ scope: 'local' }).then(function () { say('Your account and everything saved with it has been deleted.'); });
+        mark();
+        if (out && id) { location.href = out + '?id_token_hint=' + encodeURIComponent(id) + '&post_logout_redirect_uri=' + encodeURIComponent(location.origin + '/account.html'); return; }
+        show('out'); say('You are signed out. Your cart is saved to your account.');
       });
     });
   }
+  /* The sign-in ran out while the page was open */
+  function lost(err) {
+    if (!err || !err.signedOut) return false;
+    mark();
+    if (page) { show('out'); say('You have been signed out. Please sign in again.', true); }
+    return true;
+  }
+
+  function start() {
+    mark();
+    if (!session) { if (page) show('out'); return; }
+    loadMe().then(function () {
+      mark();
+      if (page) { fill(); show('in'); }
+      syncCart();
+    }).catch(function (err) {
+      if (lost(err)) return;
+      if (page) { show('out'); say(OFFLINE, true); }
+    });
+  }
+
+  if (page) wire();
+  if (returning) {
+    finishSignIn().then(start, function (err) {
+      var m = String(err && err.message);
+      if (session && m === 'stale') { start(); return; }
+      show('out');
+      say(m === 'cancelled' ? 'Sign-in was cancelled. Nothing has changed.' : m === 'stale' ? 'That sign-in link is out of date. Please try again.' : 'Sorry, we could not sign you in. Please try again.', true);
+    });
+  } else start();
 })();

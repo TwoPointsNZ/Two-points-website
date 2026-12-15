@@ -75,20 +75,29 @@ sed -i -E "s#(styles\.css|main\.js)(\?v=[a-z0-9]+)?\"#\1?v=$V\"#" index.html pro
 - The logo files are the original artwork, only resized. Do not redraw or recolour them.
 - The design is a sister to the Simple website: a dark band top and bottom, a white page between, and the Alpenglow gradient used sparingly.
 
-## Store accounts (built, switched OFF until the accounts database exists)
+## Store accounts (built, switched OFF until the Shopify client ID is added)
 
-- **What it does:** customers create an account (`/account.html`), their cart follows them between devices, and a
-  business can apply for trade pricing. Joe approves or declines on the same page (he sees a "Trade applications" card).
-- **Switched off by default:** `assets/js/account-config.js` has a blank `url` and `key`. While blank, the account icon
-  is hidden, nothing extra loads, and `/account.html` says "Accounts open soon".
-- **Database:** its own Supabase project ("Two Points Store"), never the Simple / HQ one. Rules are in
-  `store-backend/schema.sql` (blocked from the web by `.htaccess`). Trade status can only change through Joe's approval;
-  trade prices live only in the database (`trade_prices`, keyed by the card's `data-name`) and are sent only to approved
-  trade customers. They are never in the site's files.
-- **To switch on:** create the project → run `schema.sql` → set Site URL + redirect `https://www.twopoints.co.nz/account.html`
-  and proper email sending (SMTP) in Supabase Auth → put the project URL + PUBLIC key in `account-config.js` → add the
-  project URL to `connect-src` in `.htaccess` → Joe creates his account → add him to `admins` (see the end of `schema.sql`).
+- **What it does:** customers sign in or create an account at `/account.html`, their cart follows them between devices,
+  and a business can apply for trade pricing. Joe approves in Shopify admin.
+- **No server or database of our own.** The browser talks straight to Shopify's Customer Account API
+  (`assets/js/account.js`). Sign-in is Shopify's own page: the customer types their email and gets a 6-digit code.
+- **Switched off by default:** `assets/js/account-config.js` has a blank `clientId`. While blank, the account icon is
+  hidden, nothing extra loads, and `/account.html` says "Accounts open soon".
+- **To switch on:** in Shopify admin add the **Headless** sales channel → create a storefront → Customer Account API →
+  choose **Public** client, then set Callback URI `https://www.twopoints.co.nz/account.html`, JavaScript origin
+  `https://www.twopoints.co.nz` and Logout URI `https://www.twopoints.co.nz/account.html`. Paste the Client ID into
+  `account-config.js`. The client ID is public, not a secret.
+- **Where things live in Shopify** (customer metafields, namespace `custom`, writable by the signed-in customer):
+  `saved_cart` (the cart, as `{at, items}`), and the trade application: `trade_business`, `trade_nzbn`, `trade_phone`,
+  `trade_note`, `trade_applied_on`.
+- **Trade approval:** the customer tag `trade`. Customers cannot set tags, so only Joe can approve. The segment
+  "Trade applications waiting" lists who has applied; add the tag `trade` to approve, or `trade-declined` to decline.
+  The segment "Trade customers" is everyone approved; the trade discount in Shopify is aimed at that segment.
+- **Trade price at checkout:** the checkout button passes the signed-in customer to Shopify
+  (`buyerIdentity.customerAccessToken` in `assets/js/shop.js`), so a discount set for the "Trade customers" segment
+  comes off automatically. Trade prices are not shown on product cards.
 - **Cart rules:** first sign-in on a device joins the device's cart with the account's; after that the newest wins.
   Signing out clears the device (the cart is safe in the account).
-- `assets/js/vendor/supabase.js` is supabase-js 2.x, self-hosted because the site only allows its own scripts.
+- **Security settings:** `.htaccess` allows connections to `shopify.com` and the store's `myshopify.com` address only.
 - `privacy.html` describes what accounts keep. Update it if that changes.
+- **Not yet tested against the real Shopify sign-in** (needs the client ID). Tested with a stand-in for Shopify.

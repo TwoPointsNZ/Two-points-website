@@ -74,56 +74,21 @@
     </div>
 
     <div data-view="out" class="acct-cols" hidden>
-      <form class="form acct-card" id="acct-signin" novalidate>
-        <h2>Sign in</h2>
-        <div class="field"><label for="si-email">Email</label><input id="si-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="si-pass">Password</label><input id="si-pass" name="password" type="password" autocomplete="current-password" required></div>
-        <button class="btn ink" type="submit">Sign in</button>
-        <p class="form-note"><button class="acct-link" type="button" data-go="forgot">Forgotten your password?</button></p>
-        <p class="form-note">New here? <button class="acct-link" type="button" data-go="create">Create an account</button></p>
-      </form>
+      <div class="acct-card">
+        <h2>Sign in or create an account</h2>
+        <p>Tap the button and type your email. We send you a 6-digit code to sign in. There is no password to remember.</p>
+        <p>New here? It is the same button. Your account is made the first time you sign in.</p>
+        <button class="btn ink" id="acct-go" type="button">Sign in or create an account</button>
+        <p class="form-note">Sign-in is run for us by Shopify, the same people who run our checkout. <a href="/privacy.html">Privacy</a>.</p>
+      </div>
       <aside class="acct-why">
         <h2>Why have an account?</h2>
         <ul>
           <li><b>Your cart follows you.</b> Add things on your phone, find them on your laptop later.</li>
-          <li><b>Trade pricing.</b> Run a business? Apply once. When we approve it, you see trade prices.</li>
-          <li><b>It is free.</b> And you can delete it any time.</li>
+          <li><b>Trade pricing.</b> Run a business? Apply once. When we approve it, you get trade prices at checkout.</li>
+          <li><b>It is free.</b> And you can ask us to delete it any time.</li>
         </ul>
       </aside>
-    </div>
-
-    <div data-view="create" class="acct-cols" hidden>
-      <form class="form acct-card" id="acct-create" novalidate>
-        <h2>Create an account</h2>
-        <div class="field"><label for="cr-name">Name</label><input id="cr-name" name="full_name" type="text" autocomplete="name" maxlength="120" required></div>
-        <div class="field"><label for="cr-email">Email</label><input id="cr-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="cr-pass">Password <i>at least 8 characters</i></label><input id="cr-pass" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
-        <button class="btn ink" type="submit">Create account</button>
-        <p class="form-note">We only use your details to run your account. <a href="/privacy.html">Privacy</a>.</p>
-        <p class="form-note">Already have one? <button class="acct-link" type="button" data-go="out">Sign in</button></p>
-      </form>
-      <aside class="acct-why">
-        <h2>Run a business?</h2>
-        <p>Create your account first. Then apply for trade pricing from your account page. It takes a minute.</p>
-      </aside>
-    </div>
-
-    <div data-view="forgot" class="acct-cols" hidden>
-      <form class="form acct-card" id="acct-forgot" novalidate>
-        <h2>Forgotten your password?</h2>
-        <p class="form-note">Tell us your email and we will send a link to set a new one.</p>
-        <div class="field"><label for="fg-email">Email</label><input id="fg-email" name="email" type="email" autocomplete="email" required></div>
-        <button class="btn ink" type="submit">Send me the link</button>
-        <p class="form-note"><button class="acct-link" type="button" data-go="out">Back to sign in</button></p>
-      </form>
-    </div>
-
-    <div data-view="newpass" class="acct-cols" hidden>
-      <form class="form acct-card" id="acct-newpass" novalidate>
-        <h2>Set a new password</h2>
-        <div class="field"><label for="np-pass">New password <i>at least 8 characters</i></label><input id="np-pass" name="password" type="password" autocomplete="new-password" minlength="8" required></div>
-        <button class="btn ink" type="submit">Save new password</button>
-      </form>
     </div>
 
     <div data-view="in" class="acct-in" hidden>
@@ -132,28 +97,22 @@
         <button class="btn paper small" id="acct-signout" type="button">Sign out</button>
       </div>
 
-      <div class="acct-card acct-admin" id="acct-admin" hidden>
-        <div class="acct-row"><h3>Trade applications</h3><span class="acct-tag" id="acct-admin-count"></span></div>
-        <p class="acct-quiet">Only you see this. Approve a business and they see trade prices the next time they open the store.</p>
-        <p class="acct-quiet" id="acct-admin-none">Nobody has applied yet.</p>
-        <ul class="acct-apps" id="acct-admin-list"></ul>
-      </div>
-
       <div class="acct-grid">
         <div class="acct-card">
           <div class="acct-row"><h3>Trade pricing</h3>
             <span class="acct-tag pending" data-trade="pending" hidden>Being checked</span>
             <span class="acct-tag approved" data-trade="approved" hidden>Approved</span>
           </div>
-          <p data-trade="approved" hidden>Trade pricing is on for <b data-biz></b>. You will see your trade prices on the store while you are signed in.</p>
-          <p data-trade="pending" hidden>Thanks. We have your application for <b data-biz></b> and will email you once it is checked.</p>
-          <p data-trade="declined" hidden>We could not approve trade pricing from the details we had. Check them below and send it again, or email <a href="mailto:Joe@twopoints.co.nz">Joe@twopoints.co.nz</a>.</p>
+          <p data-trade="approved" hidden>Trade pricing is on for <b data-biz></b>. Your trade discount comes off at checkout while you are signed in.</p>
+          <p data-trade="pending" hidden>Thanks. We have your application for <b data-biz></b> and will email you once it is checked. You can update your details below.</p>
+          <p data-trade="declined" hidden>We could not approve trade pricing from the details we had. To talk it through, email <a href="mailto:Joe@twopoints.co.nz">Joe@twopoints.co.nz</a>.</p>
           <p data-trade="none" hidden>Run a business? Tell us about it and we will set you up with trade prices.</p>
-          <form class="form acct-inner" id="acct-trade" data-trade="none declined" novalidate hidden>
+          <form class="form acct-inner" id="acct-trade" data-trade="none pending" novalidate hidden>
             <div class="field"><label for="tr-biz">Business name</label><input id="tr-biz" name="business" type="text" autocomplete="organization" maxlength="160" required></div>
             <div class="field"><label for="tr-nzbn">NZBN or GST number <i>optional</i></label><input id="tr-nzbn" name="nzbn" type="text" inputmode="numeric" maxlength="20"></div>
+            <div class="field"><label for="tr-phone">Phone <i>optional</i></label><input id="tr-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
             <div class="field"><label for="tr-note">What does your business do? <i>optional</i></label><textarea id="tr-note" name="note" rows="3" maxlength="600"></textarea></div>
-            <button class="btn ink" type="submit">Apply for trade pricing</button>
+            <button class="btn ink" type="submit"><span data-trade="none">Apply for trade pricing</span><span data-trade="pending" hidden>Update my application</span></button>
           </form>
         </div>
 
@@ -165,19 +124,16 @@
           </div>
           <form class="form acct-card" id="acct-details" novalidate>
             <h3>Your details</h3>
-            <div class="field"><label for="dt-name">Name</label><input id="dt-name" name="full_name" type="text" autocomplete="name" maxlength="120"></div>
-            <div class="field"><label for="dt-phone">Phone <i>optional</i></label><input id="dt-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+            <div class="field"><label for="dt-first">First name</label><input id="dt-first" name="first" type="text" autocomplete="given-name" maxlength="60"></div>
+            <div class="field"><label for="dt-last">Last name</label><input id="dt-last" name="last" type="text" autocomplete="family-name" maxlength="60"></div>
             <button class="btn paper small" type="submit">Save</button>
+            <p class="form-note"><a id="acct-shopify" href="/account.html" rel="noopener">Orders and delivery addresses</a> are kept on our Shopify account page.</p>
           </form>
         </div>
       </div>
 
       <div class="acct-end">
-        <button class="acct-link" id="acct-delete" type="button">Delete my account</button>
-        <div class="acct-sure" id="acct-delete-sure" hidden>
-          <p>Delete your account, your saved cart and your trade details? This cannot be undone.</p>
-          <div class="acct-btns"><button class="btn paper small" id="acct-delete-no" type="button">Keep my account</button><button class="btn ink small" id="acct-delete-yes" type="button">Yes, delete it</button></div>
-        </div>
+        <p class="acct-quiet">Want your account deleted? Email <a href="mailto:Joe@twopoints.co.nz?subject=Delete%20my%20store%20account">Joe@twopoints.co.nz</a> from the address you sign in with.</p>
       </div>
     </div>
   </section>
@@ -215,15 +171,15 @@
       <button class="btn ink" id="cart-checkout" type="button">Checkout</button>
       <a class="cart-email" id="cart-email" href="mailto:Joe@twopoints.co.nz">Want them sooner? Email us the list</a>
       <p class="cart-note" id="cart-note"></p>
-      <p class="cart-acct" data-acct hidden><span data-acct-out><a href="/account.html">Sign in or create an account</a> to keep this cart on every device.</span><span data-acct-in hidden>Saved to <a href="/account.html">your account</a>.</span></p>
+      <p class="cart-acct" data-acct hidden><span data-acct-out><a href="/account.html">Sign in or create an account</a> to keep this cart on every device.</span><span data-acct-in hidden>Saved to <a href="/account.html">your account</a>.</span><span data-acct-trade hidden> Trade pricing is on: your discount comes off at checkout.</span></p>
     </div>
   </aside>
 </div>
 <button class="to-top" type="button" aria-label="Back to top" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 
 <script src="/assets/js/main.js?v=6e359715" defer></script>
-<script src="/assets/js/shop.js?v=6e359715" defer></script>
-<script src="/assets/js/account-config.js?v=1" defer></script>
-<script src="/assets/js/account.js?v=6e359715" defer></script>
+<script src="/assets/js/shop.js?v=559d06fd" defer></script>
+<script src="/assets/js/account-config.js?v=2" defer></script>
+<script src="/assets/js/account.js?v=559d06fd" defer></script>
 </body>
 </html>

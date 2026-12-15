@@ -25,7 +25,7 @@ RewriteRule ^index\.html$ / [L,R=301]
 </IfModule>
 
 # Keep the site's code, notes and Git files private
-<FilesMatch "^(README\.md|DESIGN\.md|\.nojekyll|\.gitignore|.*\.zip|.*\.sql)$">
+<FilesMatch "^(README\.md|DESIGN\.md|\.nojekyll|\.gitignore|.*\.zip)$">
   Require all denied
 </FilesMatch>
 RedirectMatch 404 /\.git(/|$)
@@ -64,7 +64,7 @@ RedirectMatch 404 ^/v3(/|$)
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
   # Only the site's own files may load (fonts are hosted here too). If the Shopify cart is switched back on,
   # add the store's domain to connect-src.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://shopify.com https://nzgwka-ak.myshopify.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 </IfModule>
 
 AddType application/manifest+json .webmanifest

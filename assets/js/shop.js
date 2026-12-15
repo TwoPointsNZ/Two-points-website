@@ -116,12 +116,17 @@ window.TP_SHOP = window.TP_SHOP || {
     var missing = cart.filter(function (l) { return !CFG.variants[l.id]; });
     if (missing.length) { note.textContent = 'Sorry, ' + missing[0].name + ' cannot be bought online yet. Please email us the list.'; note.classList.add('flag'); return; }
     checkoutBtn.disabled = true; checkoutBtn.textContent = 'Opening checkout…';
-    var query = 'mutation($lines:[CartLineInput!]!){cartCreate(input:{lines:$lines}){cart{checkoutUrl} userErrors{message}}}';
-    var lines = cart.map(function (l) { return { merchandiseId: CFG.variants[l.id], quantity: l.qty }; });
-    fetch('https://' + CFG.domain + '/api/' + CFG.apiVersion + '/graphql.json', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': CFG.storefrontToken },
-      body: JSON.stringify({ query: query, variables: { lines: lines } })
+    var query = 'mutation($input:CartInput!){cartCreate(input:$input){cart{checkoutUrl} userErrors{message}}}';
+    var input = { lines: cart.map(function (l) { return { merchandiseId: CFG.variants[l.id], quantity: l.qty }; }) };
+    /* A signed-in customer (account.js) goes to checkout as themselves, so their trade discount applies */
+    var who = window.TP_ACCT_TOKEN ? window.TP_ACCT_TOKEN() : Promise.resolve(null);
+    who.then(function (token) {
+      if (token) input.buyerIdentity = { customerAccessToken: token };
+      return fetch('https://' + CFG.domain + '/api/' + CFG.apiVersion + '/graphql.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': CFG.storefrontToken },
+        body: JSON.stringify({ query: query, variables: { input: input } })
+      });
     }).then(function (r) { return r.json(); }).then(function (d) {
       var out = d && d.data && d.data.cartCreate;
       if (out && out.cart && out.cart.checkoutUrl) { window.location.href = out.cart.checkoutUrl; return; }
