@@ -243,7 +243,7 @@
         onSign: async (s) => {
           const out = await call('contractor_sign', { ...s, values });
           $steps.hidden = true;
-          setHero('Signed. Thank you.', data.contract.sub);
+          setHero('Signed. Thank you.', data.job || data.contract.sub);
           show(h('div', { class: 'center' }, h('div', { class: 'big-tick', 'aria-hidden': 'true' }, '✓'),
             h('h2', null, 'You’ve signed the agreement.'),
             h('p', { class: 'lead' }, `Signed ${out.at_nz || nz(out.at)}.`),
@@ -266,7 +266,7 @@
 
   function contractorSigned() {
     $steps.hidden = true;
-    setHero(data.owner ? 'Fully signed.' : 'You’ve signed.', data.contract.sub);
+    setHero(data.owner ? 'Fully signed.' : 'You’ve signed.', data.job || data.contract.sub);
     show(h('div', { class: 'panel' },
       h('h2', null, data.owner ? 'Both sides have signed.' : 'Waiting for Joe to countersign.'),
       sigs(sigCard('Contractor', data.contractor), sigCard('Two Points Limited', data.owner)),
@@ -280,7 +280,7 @@
     const draft = !data.price_confirmed ? h('p', { class: 'note warn' }, h('b', null, 'Draft price. '), 'Ben’s link stays closed until the price is confirmed in Simple.') : null;
     const keep = h('p', { class: 'note' }, h('b', null, 'Your countersign link. '), 'Keep it to yourself: it can sign for Two Points and send the signed copy.');
     if (!data.contractor) {
-      setHero('Waiting for the contractor', data.contract.sub);
+      setHero('Waiting for the contractor', data.job || data.contract.sub);
       show(h('div', { class: 'panel' }, h('h2', null, 'Not signed yet.'), keep, draft,
         sigs(sigCard('Contractor', null), sigCard('Two Points Limited', null)),
         h('p', { class: 'lead' }, 'Here’s the contract as the contractor sees it, with the details you pre-filled.')),
@@ -288,7 +288,7 @@
       return;
     }
     if (!data.owner) {
-      setHero('Ready to countersign', data.contract.sub);
+      setHero('Ready to countersign', data.job || data.contract.sub);
       show(h('div', { class: 'panel' }, h('h2', null, `${data.contractor.name} has signed. `, h('span', { class: 'quiet' }, 'Your turn.')), keep,
         sigs(sigCard('Contractor', data.contractor), sigCard('Two Points Limited', null))),
         h('div', { class: 'panel' }, h('h2', null, 'What they signed'), renderContract(data.contract, both())),
@@ -300,7 +300,7 @@
           })));
       return;
     }
-    setHero('Fully signed', data.contract.sub);
+    setHero('Fully signed', data.job || data.contract.sub);
     show(h('div', { class: 'panel' }, h('h2', null, 'Both sides have signed.'), keep,
       sigs(sigCard('Contractor', data.contractor), sigCard('Two Points Limited', data.owner)),
       data.pdf_url ? h('div', { class: 'actions' }, h('a', { class: 'btn ghost link', href: data.pdf_url, target: '_blank', rel: 'noopener noreferrer' }, 'Open the signed PDF')) : null),
@@ -351,12 +351,11 @@
     try { data = await call('view'); }
     catch (e) { return closed(e.code === 'off' ? '' : e.message); }
     values = { ...(data.values || {}) };
-    document.getElementById('job').textContent = data.job || 'Subcontractor Agreement';
     const when = data.contractor ? new Date(data.contractor.at) : new Date();
     document.getElementById('meta-date').textContent = when.toLocaleDateString('en-NZ', { timeZone: 'Pacific/Auckland', month: 'long', year: 'numeric' });
     if (data.role === 'owner') return owner();
     if (data.contractor) return contractorSigned();
-    setHero(data.contract.title, data.contract.sub);
+    setHero(data.job || data.contract.title, '');   // the job is the headline; no repeated line under it
     setStep(step);
   }
 
