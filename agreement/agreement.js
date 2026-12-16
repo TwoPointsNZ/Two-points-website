@@ -56,31 +56,48 @@
     out.push(text.slice(last));
     return out;
   }
-  function renderContract(c) {
-    const doc = h('article', { class: 'doc', 'aria-label': 'The contract' },
-      h('p', { class: 'd-title' }, c.title), h('p', { class: 'd-sub' }, c.sub));
+  function renderContract(c, signers) {
+    const body = h('div', { class: 'doc-body' });
+    const head = h('header', { class: 'doc-head' },
+      h('p', { class: 'eyebrow' }, 'The agreement'),
+      h('h2', { class: 'd-title' }, c.title), h('p', { class: 'd-sub' }, c.sub),
+      h('div', { class: 'chips' }, h('span', { class: 'chip' }, `${c.sections.length} sections + schedule`), h('span', { class: 'chip' }, 'New Zealand law'), h('span', { class: 'chip' }, `Version ${c.version}`)));
+    const secHead = (num, title) => h('h3', { class: 'sec-h' }, num ? h('span', { class: 'num' }, String(num).padStart(2, '0')) : null, h('span', null, title));
     for (const s of c.sections) {
-      const sec = h('section', null, h('h3', null, `${s.n}. ${s.h}`));
+      const sec = h('section', { class: 'sec' }, secHead(s.n, s.h));
       for (const b of s.blocks) {
         if (b.t === 'p') sec.append(h('p', null, filled(b.text)));
         else if (b.t === 'h3') sec.append(h('h4', null, filled(b.text)));
-        else if (b.t === 'ul') sec.append(h('ul', null, b.items.map(i => h('li', null, filled(i)))));
-        else if (b.t === 'kv') sec.append(h('div', { class: 'kv' }, b.label ? h('p', { class: 'kv-label' }, b.label) : null,
+        else if (b.t === 'ul') sec.append(h('ul', null, b.items.map(i => {
+          // "Term — meaning" lists: the term in bold
+          const m = /^([^—]{2,40}) — (.*)$/.exec(i);
+          return h('li', null, m && s.h === 'Definitions' ? [h('strong', null, m[1]), ' — ', filled(m[2])] : filled(i));
+        })));
+        else if (b.t === 'kv') sec.append(h('div', { class: 'party' + (/contractor/i.test(b.label || '') ? ' contractor' : '') },
+          b.label ? h('p', { class: 'p-label' }, b.label) : null,
           h('dl', null, b.rows.map(([k, v]) => h('div', { class: 'row' }, h('dt', null, k), h('dd', null, filled(v)))))));
         else if (b.t === 'fee') sec.append(h('div', { class: 'fee' },
           b.rows.map(([k, v]) => h('div', { class: 'row' }, h('span', null, k), h('b', null, v))),
-          h('div', { class: 'row total' }, h('span', null, b.total[0]), h('span', null, b.total[1]))));
+          h('div', { class: 'row total' }, h('span', null, b.total[0]), h('span', { class: 'amt' }, b.total[1]))));
       }
-      doc.append(sec);
+      body.append(sec);
     }
-    doc.append(h('section', null, h('h3', null, 'Schedule — job details'),
-      h('div', { class: 'kv' }, h('dl', null, c.schedule.map(([k, v]) => h('div', { class: 'row' }, h('dt', null, k), h('dd', null, filled(v))))))));
-    doc.append(h('section', null, h('h3', null, 'Signed by the parties'),
-      h('div', { class: 'kv' }, h('dl', null,
-        h('div', { class: 'row' }, h('dt', null, 'Two Points Limited'), h('dd', null, filled(c.signNames.owner))),
-        h('div', { class: 'row' }, h('dt', null, 'Contractor'), h('dd', null, filled(c.signNames.contractor)))))));
-    doc.append(h('p', { class: 'end', id: 'contract-end' }, `End of agreement · ${c.version}`));
-    return doc;
+    body.append(h('section', { class: 'sec' }, secHead(null, 'Schedule — job details'),
+      h('table', { class: 'sched' },
+        h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Item'), h('th', { scope: 'col' }, 'Details'))),
+        h('tbody', null, c.schedule.map(([k, v]) => {
+          const m = /^(\d+)\.\s*(.*)$/.exec(k);
+          return h('tr', null, h('td', { class: 'k' }, m ? [h('span', { class: 'i' }, m[1]), m[2]] : k), h('td', { class: 'v' }, filled(v)));
+        })))));
+    const sb = (who, name, s) => h('div', { class: 'sb' }, h('p', { class: 'who' }, who),
+      h('div', { class: 'sig-space' }, s && s.signature ? h('img', { src: s.signature, alt: `${s.name}’s signature` }) : null),
+      h('p', { class: 'nm' }, filled(name)), h('p', { class: 'dt' }, s ? `Signed ${nz(s.at)}` : 'Date and time added when signed'));
+    body.append(h('section', { class: 'sec' }, secHead(null, 'Signed by the parties'),
+      h('div', { class: 'signed-by' },
+        sb('Two Points Limited', c.signNames.owner, signers && signers.owner),
+        sb('Contractor', c.signNames.contractor, signers && signers.contractor))));
+    body.append(h('p', { class: 'end', id: 'contract-end' }, `End of agreement · ${c.version}`));
+    return h('article', { class: 'doc', 'aria-label': 'The contract' }, head, body);
   }
 
   /* ---------- Signature pad (draw or type). Starts blank every time. ---------- */
@@ -187,7 +204,7 @@
   function stepRead() {
     const next = h('button', { class: 'btn', type: 'button', disabled: true, onclick: () => setStep(3) }, 'Scroll to the end to continue');
     show(h('div', { class: 'panel' },
-      h('h2', null, 'Read the contract. ', h('span', { class: 'quiet' }, 'Your details are in blue.')),
+      h('h2', null, 'Read the contract. ', h('span', { class: 'quiet' }, 'Your details are highlighted.')),
       h('p', { class: 'lead' }, 'This is the whole agreement. Take your time. If anything needs changing, talk to Joe before you sign.'),
       renderContract(data.contract),
       h('div', { class: 'actions sticky' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => setStep(1) }, 'Back'), next)));
@@ -212,7 +229,7 @@
     return h('div', null,
       h('div', { class: 'fields' }, h('div', { class: 'field wide' }, h('label', { for: 'sig-name' }, `${who} full name`), name)),
       pad.el,
-      h('div', { class: 'actions' }, h('label', { class: 'check', for: 'agree' }, agree, agreeText)),
+      h('div', { class: 'agree' }, h('label', { class: 'check', for: 'agree' }, agree, agreeText)),
       err, h('div', { class: 'actions' }, go));
   }
 
@@ -239,19 +256,22 @@
   /* ---------- Signed summary (both roles) ---------- */
   function sigCard(label, s) {
     return h('div', { class: 'sig-card' },
-      h('div', null, h('p', { class: 'who' }, label), h('p', { class: 'when' }, s ? `${s.name} · ${nz(s.at)}` : 'Not signed yet')),
-      h('span', { class: 'tag ' + (s ? 'ok' : 'wait') }, s ? 'Signed' : 'Waiting'),
-      s && s.signature ? h('img', { src: s.signature, alt: `${s.name}’s signature` }) : null);
+      h('div', { class: 'top-row' }, h('p', { class: 'who' }, label), h('span', { class: 'tag ' + (s ? 'ok' : 'wait') }, s ? 'Signed' : 'Waiting')),
+      h('div', { class: 'img' + (s && s.signature ? '' : ' empty') }, s && s.signature ? h('img', { src: s.signature, alt: `${s.name}’s signature` }) : null),
+      h('p', { class: 'nm' }, s ? s.name : 'Not signed yet'),
+      s ? h('p', { class: 'when' }, nz(s.at)) : null);
   }
+  const sigs = (...cards) => h('div', { class: 'sigs' }, ...cards);
+  const both = () => ({ contractor: data.contractor, owner: data.owner });
 
   function contractorSigned() {
     $steps.hidden = true;
     setHero(data.owner ? 'Fully signed.' : 'You’ve signed.', data.contract.sub);
     show(h('div', { class: 'panel' },
       h('h2', null, data.owner ? 'Both sides have signed.' : 'Waiting for Joe to countersign.'),
-      sigCard('Contractor', data.contractor), sigCard('Two Points Limited', data.owner),
+      sigs(sigCard('Contractor', data.contractor), sigCard('Two Points Limited', data.owner)),
       data.pdf_url ? h('div', { class: 'actions' }, h('a', { class: 'btn link', href: data.pdf_url, target: '_blank', rel: 'noopener noreferrer' }, 'Download the signed PDF')) : null),
-      h('div', { class: 'panel' }, h('h2', null, 'What you signed'), renderContract(data.contract)));
+      h('div', { class: 'panel' }, h('h2', null, 'What you signed'), renderContract(data.contract, both())));
   }
 
   /* ---------- Owner (Joe) ---------- */
@@ -262,7 +282,7 @@
     if (!data.contractor) {
       setHero('Waiting for the contractor', data.contract.sub);
       show(h('div', { class: 'panel' }, h('h2', null, 'Not signed yet.'), keep, draft,
-        sigCard('Contractor', null), sigCard('Two Points Limited', null),
+        sigs(sigCard('Contractor', null), sigCard('Two Points Limited', null)),
         h('p', { class: 'lead' }, 'Here’s the contract as the contractor sees it, with the details you pre-filled.')),
         h('div', { class: 'panel' }, renderContract(data.contract)));
       return;
@@ -270,8 +290,8 @@
     if (!data.owner) {
       setHero('Ready to countersign', data.contract.sub);
       show(h('div', { class: 'panel' }, h('h2', null, `${data.contractor.name} has signed. `, h('span', { class: 'quiet' }, 'Your turn.')), keep,
-        sigCard('Contractor', data.contractor)),
-        h('div', { class: 'panel' }, h('h2', null, 'What they signed'), renderContract(data.contract)),
+        sigs(sigCard('Contractor', data.contractor), sigCard('Two Points Limited', null))),
+        h('div', { class: 'panel' }, h('h2', null, 'What they signed'), renderContract(data.contract, both())),
         h('div', { class: 'panel' }, h('h2', null, 'Countersign for Two Points.'),
           signPanel({
             who: 'Your', button: 'Countersign',
@@ -282,7 +302,7 @@
     }
     setHero('Fully signed', data.contract.sub);
     show(h('div', { class: 'panel' }, h('h2', null, 'Both sides have signed.'), keep,
-      sigCard('Contractor', data.contractor), sigCard('Two Points Limited', data.owner),
+      sigs(sigCard('Contractor', data.contractor), sigCard('Two Points Limited', data.owner)),
       data.pdf_url ? h('div', { class: 'actions' }, h('a', { class: 'btn ghost link', href: data.pdf_url, target: '_blank', rel: 'noopener noreferrer' }, 'Open the signed PDF')) : null),
       emailPanel());
   }
@@ -332,6 +352,8 @@
     catch (e) { return closed(e.code === 'off' ? '' : e.message); }
     values = { ...(data.values || {}) };
     document.getElementById('job').textContent = data.job || 'Subcontractor Agreement';
+    const when = data.contractor ? new Date(data.contractor.at) : new Date();
+    document.getElementById('meta-date').textContent = when.toLocaleDateString('en-NZ', { timeZone: 'Pacific/Auckland', month: 'long', year: 'numeric' });
     if (data.role === 'owner') return owner();
     if (data.contractor) return contractorSigned();
     setHero(data.contract.title, data.contract.sub);
