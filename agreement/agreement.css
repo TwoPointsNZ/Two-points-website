@@ -51,7 +51,7 @@ button, input { font: inherit; color: inherit; }
 .top { position: relative; padding: 34px 0 42px; text-align: center; }
 .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--glow-dark); }
 .hero { display: flex; flex-direction: column; align-items: center; }
-.logo { height: 128px; width: auto; flex: none; }
+.logo { height: 140px; width: auto; flex: none; } /* brand minimum for the badge: 140 px */
 .hero .eyebrow { margin-top: 26px; background: var(--glow-dark); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; }
 .hero h1 { font-size: clamp(30px, 7vw, 44px); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; margin-top: 12px; max-width: 15em; text-wrap: balance; }
 .hero .sub { color: var(--band-ink-2); margin-top: 12px; font-size: 15.5px; font-weight: 600; line-height: 1.5; max-width: 32em; text-wrap: balance; }
@@ -62,7 +62,7 @@ button, input { font: inherit; color: inherit; }
 .lock { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, #14E0B4, #1FA9FF); box-shadow: 0 0 0 3px rgba(20, 224, 180, .14); }
 @media (max-width: 560px) {
   .top { padding-top: 28px; }
-  .logo { height: 112px; }
+  .logo { height: 140px; }
 }
 
 /* ---------- Footer ---------- */
@@ -179,18 +179,26 @@ button, input { font: inherit; color: inherit; }
 .fee .row.total::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--glow); }
 .fee .row.total .amt { font-size: 22px; letter-spacing: -.02em; white-space: nowrap; }
 
-/* Schedule */
-.sched { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+/* Schedule (Joe, 17 Dec 2026: "the job details section looks a little cluttered"): each item gets room to
+   breathe, and multi-part details read as a short labelled list instead of a run of highlighted words. */
+.sched { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.55; }
 .sched th { text-align: left; font-size: 11px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; color: var(--ink-3); padding: 0 0 10px; }
-.sched td { vertical-align: top; padding: 13px 0; border-top: 1px solid var(--line-2); }
-.sched td.k { width: 40%; padding-right: 20px; color: var(--ink-2); font-weight: 600; }
+.sched td { vertical-align: top; padding: 16px 0; border-top: 1px solid var(--line-2); }
+.sched td.k { width: 36%; padding-right: 24px; color: var(--ink-2); font-weight: 600; }
 .sched td.k .i { display: inline-block; min-width: 1.9em; color: var(--ink-3); font-weight: 700; font-variant-numeric: tabular-nums; }
 .sched td.v { color: var(--ink); }
+.sched .sub { display: grid; gap: 6px; margin: 0; }
+.sched .sub-row { display: grid; grid-template-columns: 104px 1fr; gap: 12px; align-items: baseline; }
+.sched .sub dt { font-size: 13px; color: var(--ink-3); font-weight: 500; }
+.sched .sub dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.sched td.v .fill { background: none; box-shadow: none; padding: 0; font-weight: 600; }
 @media (max-width: 560px) {
   .sched thead { display: none; }
-  .sched tr { display: block; padding: 12px 0; border-top: 1px solid var(--line-2); }
+  .sched tr { display: block; padding: 16px 0 18px; border-top: 1px solid var(--line-2); }
   .sched td { display: block; border: 0; padding: 0; width: auto !important; }
-  .sched td.k { font-size: 13px; margin-bottom: 3px; }
+  .sched td.k { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 8px; }
+  .sched td.k .i { min-width: 1.7em; }
+  .sched .sub-row { grid-template-columns: 92px 1fr; gap: 10px; }
 }
 
 /* Signature block inside the contract */

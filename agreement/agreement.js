@@ -56,6 +56,15 @@
     out.push(text.slice(last));
     return out;
   }
+  // A schedule value can hold several lines; "Label: value" lines show as a small labelled list, not one long sentence.
+  function schedValue(v) {
+    const parts = String(v).split('\n').map(t => t.trim()).filter(Boolean);
+    if (parts.length < 2) return filled(v);
+    return h('dl', { class: 'sub' }, parts.map(t => {
+      const m = /^([^:]{2,24}): (.+)$/.exec(t);
+      return h('div', { class: 'sub-row' }, h('dt', null, m ? m[1] : ''), h('dd', null, filled(m ? m[2] : t)));
+    }));
+  }
   function renderContract(c, signers) {
     const body = h('div', { class: 'doc-body' });
     const head = h('header', { class: 'doc-head' },
@@ -87,7 +96,7 @@
         h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Item'), h('th', { scope: 'col' }, 'Details'))),
         h('tbody', null, c.schedule.map(([k, v]) => {
           const m = /^(\d+)\.\s*(.*)$/.exec(k);
-          return h('tr', null, h('td', { class: 'k' }, m ? [h('span', { class: 'i' }, m[1]), m[2]] : k), h('td', { class: 'v' }, filled(v)));
+          return h('tr', null, h('td', { class: 'k' }, m ? [h('span', { class: 'i' }, m[1]), m[2]] : k), h('td', { class: 'v' }, schedValue(v)));
         })))));
     const sb = (who, name, s) => h('div', { class: 'sb' }, h('p', { class: 'who' }, who),
       h('div', { class: 'sig-space' }, s && s.signature ? h('img', { src: s.signature, alt: `${s.name}’s signature` }) : null),
