@@ -610,10 +610,15 @@ section[id] { scroll-margin-top: -80px; }
 .steps.v .rail b { left: 50%; top: 0; transform: translateY(calc(var(--p, 0) * var(--px, 0px))); }
 
 /* Simple: the one dark panel on the page, in Simple's own colours */
-.simple { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 64px; align-items: center; padding: 56px; border-radius: 30px; background: var(--band); color: var(--band-ink); }
+/* The two glows inside this card drift and swell all the time, and reach well past its edges before they are cut off.
+   contain: paint keeps everything in the card from counting towards the size of the page, and overflow-anchor: none
+   stops a browser that holds the page steady against something on screen ("scroll anchoring", new on iPhones) from
+   picking the card or a drifting glow as the thing to hold on to. Without these the page crept up and down by itself
+   on iPhones while the card was on screen. */
+.simple { position: relative; overflow: hidden; contain: paint; overflow-anchor: none; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px 64px; align-items: center; padding: 56px; border-radius: 30px; background: var(--band); color: var(--band-ink); }
 /* Simple's own glow: one soft blob each side, in the Simple logo's rainbow split in two —
    lime into mint at the bottom left, sky into violet at the top right */
-.simple::before, .simple::after { content: ""; position: absolute; z-index: -1; width: 95%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; will-change: transform; }
+.simple::before, .simple::after { content: ""; position: absolute; z-index: -1; width: 95%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; will-change: transform; overflow-anchor: none; }
 .simple::before { left: -42%; bottom: -38%; background: radial-gradient(closest-side, rgba(170, 238, 0, .26), rgba(62, 230, 176, .15) 55%, transparent); }
 .simple::after { right: -42%; top: -34%; background: radial-gradient(closest-side, rgba(79, 180, 255, .24), rgba(167, 139, 250, .19) 55%, transparent); }
 .simple-logo { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 26px; font-size: 21px; font-weight: 800; letter-spacing: -.03em; color: #fff; }
